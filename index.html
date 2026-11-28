@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Muzani Mart</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<link rel="preconnect" href="https://script.google.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f1f5f2;--card:#fff;--tx:#12231b;--mu:#5f7168;--pr:#0f7a55;--prt:#fff;--bd:#dbe5df;--er:#c62828;--am:#d97706;--s1:#e6ece8;--s2:#f4f7f5;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1511;--card:#14211b;--tx:#e8f1ec;--mu:#92a69c;--pr:#34d399;--prt:#04281c;--bd:#24372e;--er:#f87171;--am:#fbbf24;--s1:#1b2c24;--s2:#263d32;color-scheme:dark}}
 *{box-sizing:border-box}
-  [hidden]{display:none!important}
 body{margin:0;font:15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 button,input,select{font:inherit;color:inherit}
 input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
@@ -68,10 +67,42 @@ dialog label{display:block;margin:8px 0;color:var(--mu);font-size:13px}dialog la
 .buka{display:inline-block;background:var(--pr);color:var(--prt);font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;transform-origin:top;animation:swing 2s 2.6s both}
 @keyframes swing{0%{transform:rotate(-14deg)}30%{transform:rotate(10deg)}60%{transform:rotate(-5deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.shut{display:none}}
+
+[hidden]{display:none!important}
+#pop{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(0,0,0,.35);pointer-events:none}
+#pop.on{display:grid}#pop.load{pointer-events:auto}
+.pc{background:var(--card);border-radius:20px;padding:20px 28px;text-align:center;min-width:230px;max-width:86vw;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:pp .25s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pp{from{transform:scale(.7);opacity:0}}
+.pb{font-weight:800;letter-spacing:.14em;color:var(--pr);font-size:13px;margin-bottom:10px}
+.ic{height:64px;display:grid;place-items:center}.ic>*{display:none}
+#pop.load .spin,#pop.ok .chk,#pop.err .x{display:block}
+.spin{width:44px;height:44px;border:5px solid var(--s1);border-top-color:var(--pr);border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.chk{width:60px;height:60px}.chk circle{fill:var(--pr)}.chk path{fill:none;stroke:var(--prt);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:dr .4s .15s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.x{width:56px;height:56px;line-height:56px;border-radius:50%;background:var(--er);color:#fff;font-size:28px;animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pm{margin-top:10px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.chk path{stroke-dashoffset:0!important}}
+.pl{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.pl:last-child{border:0}
+.pl .th{width:52px;height:52px;flex:none;font-size:20px}.pi{flex:1;min-width:0}.pi b{display:block}.pi span{display:block;font-size:13px}
+.ps{text-align:center;font-weight:800;font-size:18px;line-height:1.1}.ps small{display:block;font-weight:400;font-size:11px;color:var(--mu)}
+.pa{display:flex;flex-direction:column;gap:4px}
+.mo{display:none}
+@media(max-width:800px){
+.mo{display:inline-flex}
+#cart{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:88vh;overflow:auto;margin:0;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .22s;padding-bottom:24px}
+#cart.open{transform:none}
+#sbg{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.4);display:none}#sbg.on{display:block}
+.grid{grid-template-columns:repeat(2,1fr)}
+dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:92vh;border-radius:20px 20px 0 0;animation:up .22s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.wrap{padding-bottom:140px}
+}
 </style>
 </head>
 <body>
-<div id="bar"></div><div id="toast"></div>
+<div id="bar"></div><div id="toast"></div><div id="pop"><div class="pc"><div class="pb">MUZANI MART</div><div class="ic"><i class="spin"></i><svg class="chk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="26"/><path d="M14 27l8 8 16-17"/></svg><b class="x">✕</b></div><div class="pm"></div></div></div>
 
 <div id="login" hidden>
   <div class="shop" id="shop">
@@ -102,9 +133,10 @@ const $ = s => document.querySelector(s);
 const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
-let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), prod: [], cart: {}, cat: 'Semua', busy: false }, pend = 0;
+let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), prod: (() => { try { return JSON.parse(localStorage.getItem('pc') || '[]'); } catch { return []; } })(), cart: {}, cat: 'Semua', busy: false }, pend = 0;
 
 function toast(m, ok) { const t = $('#toast'); t.textContent = m; t.className = ok ? 'ok' : ''; t.style.display = 'block'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 3500); }
+function pop(st, m, auto) { const p = $('#pop'); p.className = 'on ' + st; p.querySelector('.pm').textContent = m; clearTimeout(p.h); if (auto) p.h = setTimeout(() => p.className = '', auto); }
 function bar(n) { pend += n; $('#bar').classList.toggle('on', pend > 0); }
 const sk = (n, h = 150) => Array(n).fill(`<div class="sk" style="height:${h}px"></div>`).join('');
 
@@ -117,21 +149,24 @@ async function api(action, data = {}) {
     return j.data;
   } finally { bar(-1); }
 }
-async function run(fn) { if (S.busy) return; S.busy = true; document.body.classList.add('busy'); try { await fn(); } catch (e) { toast(e.message); } finally { S.busy = false; document.body.classList.remove('busy'); } }
+async function run(fn, o = {}) {
+  if (S.busy) return; S.busy = true;
+  if (o.l) pop('load', o.l);
+  try { const r = await fn(); if (o.l) pop('ok', typeof r === 'string' ? r : (o.ok || 'Berhasil!'), 1100); }
+  catch (e) { pop('err', e.message, 2600); }
+  finally { S.busy = false; }
+}
 
 /* ---------- Auth ---------- */
 $('#lb').onclick = () => run(async () => {
-  $('#lb').textContent = 'Memeriksa...';
-  try {
-    const d = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
-    S.token = d.token; S.user = d.user;
-    localStorage.setItem('t', S.token); localStorage.setItem('u', JSON.stringify(S.user));
-    start();
-  } finally { $('#lb').textContent = 'Masuk'; }
-});
+  const d = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
+  S.token = d.token; S.user = d.user; S.prod = [];
+  localStorage.setItem('t', S.token); localStorage.setItem('u', JSON.stringify(S.user));
+  start(); return 'Selamat datang, ' + d.user.nama + '!';
+}, { l: 'Masuk ke Muzani Mart...' });
 $('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lb').click(); };
 $('#out').onclick = logout;
-function logout() { ['t', 'u'].forEach(k => localStorage.removeItem(k)); S.token = null; S.user = null; S.cart = {}; start(); }
+function logout() { ['t', 'u', 'pc'].forEach(k => localStorage.removeItem(k)); S.token = null; S.user = null; S.cart = {}; S.prod = []; start(); }
 
 function start() {
   const on = !!S.token && !!S.user;
@@ -145,7 +180,7 @@ function start() {
 }
 function go(t) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); delete $('#v').dataset.p; delete $('#v').dataset.u; $('#v').onclick = null;
   ({ kasir: vKasir, produk: vProduk, laporan: vLaporan, user: vUser })[t]();
 }
 
@@ -155,42 +190,47 @@ function pic(file) {
     const c = document.createElement('canvas'); c.width = c.height = 260; const m = Math.min(i.width, i.height);
     c.getContext('2d').drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, 260, 260); res(c.toDataURL('image/jpeg', .6)); }; i.src = r.result; }; r.readAsDataURL(file); });
 }
+const cats = () => [...new Set(S.prod.map(p => p.kategori).filter(Boolean))].sort();
 function modal(title, fields, val, save) {
   const d = document.createElement('dialog');
   d.innerHTML = `<h3 style="margin-top:0">${title}</h3>` + fields.map(f => f.photo
     ? `<label>${f.l}<div class="ph"><img id="pv" src="${esc(val.foto || '')}" ${val.foto ? '' : 'hidden'} alt=""><input type="file" accept="image/*" id="pf"><input type="hidden" name="foto" value="${esc(val.foto || '')}"></div></label>`
+    : f.cat ? `<label>${f.l}<select name="kat_sel">${['', ...cats()].map(c => `<option value="${esc(c)}" ${c === (val.kategori || '') ? 'selected' : ''}>${esc(c || '— Tanpa kategori —')}</option>`).join('')}<option value="__new">➕ Kategori baru...</option></select><input name="kat_new" placeholder="Ketik nama kategori baru" hidden></label>`
     : `<label>${f.l}` + (f.sel
       ? `<select name="${f.k}">${f.sel.map(o => `<option value="${o[0]}" ${val[f.k] == o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`
       : `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(val[f.k] ?? '')}" ${f.ro && val[f.k] ? 'readonly' : ''}>`) + `</label>`).join('')
     + `<div class="row" style="margin-top:12px"><button class="g" type="button" id="mx">Batal</button><button type="button" id="ms">Simpan</button></div>`;
   document.body.appendChild(d); d.showModal();
   d.querySelector('#mx').onclick = () => d.remove(); d.addEventListener('close', () => d.remove());
-  const pf = d.querySelector('#pf');
+  const pf = d.querySelector('#pf'), ks = d.querySelector('[name=kat_sel]');
   if (pf) pf.onchange = async e => { if (e.target.files[0]) { const u = await pic(e.target.files[0]); d.querySelector('[name=foto]').value = u; const pv = d.querySelector('#pv'); pv.src = u; pv.hidden = false; } };
-  d.querySelector('#ms').onclick = () => run(async () => {
+  if (ks) ks.onchange = () => { const n = d.querySelector('[name=kat_new]'); n.hidden = ks.value !== '__new'; if (!n.hidden) n.focus(); };
+  d.querySelector('#ms').onclick = () => {
     const o = {}; d.querySelectorAll('input:not([type=file]),select').forEach(i => o[i.name] = i.value);
-    await save(o); d.remove();
-  });
+    d.style.display = 'none';
+    run(async () => { try { const m = await save(o); d.remove(); return m; } catch (e) { d.style.display = ''; throw e; } }, { l: 'Menyimpan...' });
+  };
 }
 
 /* ---------- Kasir ---------- */
-async function loadProd() { S.prod = await api('products'); }
+async function loadProd() { S.prod = await api('products'); try { localStorage.setItem('pc', JSON.stringify(S.prod)); } catch { } }
 const img = p => p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : `<div class="noimg">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
-async function vKasir() {
+const sheet = o => { $('#cart')?.classList.toggle('open', o); $('#sbg')?.classList.toggle('on', o); };
+function vKasir() {
   S.cat = 'Semua';
-  $('#v').innerHTML = `<div class="cols"><div><input id="q" placeholder="🔍 Cari produk..."><div class="chips" id="chips"></div><div class="grid" id="pg">${sk(8)}</div></div><div class="card" id="cart"></div></div><button id="fab"></button>`;
+  $('#v').innerHTML = `<div class="cols"><div><input id="q" placeholder="🔍 Cari produk..."><div class="chips" id="chips"></div><div class="grid" id="pg">${S.prod.length ? '' : sk(8)}</div></div><div class="card" id="cart"></div></div><div id="sbg"></div><button id="fab"></button>`;
   $('#q').oninput = drawProd;
   $('#chips').onclick = e => { if (e.target.dataset.c) { S.cat = e.target.dataset.c; drawProd(); } };
   $('#pg').onclick = e => { const b = e.target.closest('[data-id]'); if (b) addCart(b.dataset.id, 1); };
-  $('#fab').onclick = () => $('#cart').scrollIntoView({ behavior: 'smooth' });
-  $('#cart').innerHTML = sk(1, 200);
-  try { await loadProd(); } catch (e) { toast(e.message); }
-  drawProd(); drawCart();
+  $('#fab').onclick = () => sheet(true); $('#sbg').onclick = () => sheet(false);
+  const paint = () => { if ($('#pg')) { drawProd(); drawCart(); } };
+  if (S.prod.length) paint(); else $('#cart').innerHTML = sk(1, 200);
+  loadProd().then(paint).catch(e => pop('err', e.message, 2600));
 }
 function drawProd() {
   const q = ($('#q')?.value || '').toLowerCase(), act = S.prod.filter(p => p.aktif === 'Y');
-  const cats = ['Semua', ...new Set(act.map(p => p.kategori).filter(Boolean))];
-  $('#chips').innerHTML = cats.length > 1 ? cats.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
+  const cs = ['Semua', ...new Set(act.map(p => p.kategori).filter(Boolean))];
+  $('#chips').innerHTML = cs.length > 1 ? cs.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
   const l = act.filter(p => (S.cat === 'Semua' || p.kategori === S.cat) && (p.nama + ' ' + p.kategori).toLowerCase().includes(q));
   $('#pg').innerHTML = l.length ? l.map(p => `<button class="item" data-id="${p.id}" ${p.stok < 1 ? 'disabled' : ''}>${img(p)}${p.stok < 1 ? '<span class="badge">Habis</span>' : p.stok <= 5 ? `<span class="badge">Sisa ${p.stok}</span>` : ''}<div class="t"><span>${esc(p.nama)}</span><strong>${rp(p.harga_jual)}</strong></div></button>`).join('')
     : '<div class="empty" style="grid-column:1/-1">Produk tidak ditemukan.<br>Admin bisa menambahkan di tab Produk.</div>';
@@ -205,8 +245,8 @@ function addCart(id, d) {
 const total = () => Object.entries(S.cart).reduce((a, [id, q]) => a + q * (S.prod.find(p => p.id === id)?.harga_jual || 0), 0);
 function drawCart() {
   if (!$('#cart')) return;
-  const ids = Object.keys(S.cart), t = total(), keep = $('#by')?.value || '', n = ids.reduce((a, i) => a + S.cart[i], 0);
-  $('#cart').innerHTML = `<b>🧾 Pesanan</b>` + (ids.length ? ids.map(id => { const p = S.prod.find(x => x.id === id); return `<div class="row" style="margin:10px 0"><div>${esc(p.nama)}<br><span class="mu">${rp(p.harga_jual)}</span></div><div class="row"><button class="g s" data-m="${id}">−</button><b>${S.cart[id]}</b><button class="g s" data-p="${id}">+</button></div></div>`; }).join('')
+  const ids = Object.keys(S.cart).filter(i => S.prod.find(p => p.id === i)), t = total(), keep = $('#by')?.value || '', n = ids.reduce((a, i) => a + S.cart[i], 0);
+  $('#cart').innerHTML = `<div class="row"><b>🧾 Pesanan</b><button class="g s mo" data-x="1">✕ Tutup</button></div>` + (ids.length ? ids.map(id => { const p = S.prod.find(x => x.id === id); return `<div class="row" style="margin:10px 0"><div>${esc(p.nama)}<br><span class="mu">${rp(p.harga_jual)}</span></div><div class="row"><button class="g s" data-m="${id}">−</button><b>${S.cart[id]}</b><button class="g s" data-p="${id}">+</button></div></div>`; }).join('')
     : '<div class="empty">Ketuk produk untuk menambah ke pesanan.</div>')
     + `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>Total</span><b style="font-size:22px">${rp(t)}</b></div>
     <label class="mu" style="display:block;margin-top:8px">Metode<select id="mt"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
@@ -214,37 +254,49 @@ function drawCart() {
     <div class="chips"><button class="chip" data-q="${t}">Uang pas</button>${[20000, 50000, 100000].map(v => `<button class="chip" data-q="${v}">${v / 1000}rb</button>`).join('')}</div>
     <div class="row" style="margin:6px 0 10px"><span class="mu">Kembalian</span><b id="kb">${rp(0)}</b></div>
     <button id="pay" style="width:100%" ${ids.length ? '' : 'disabled'}>Bayar ${ids.length ? rp(t) : ''}</button>`;
-  $('#cart').onclick = e => { const m = e.target.dataset.m, p = e.target.dataset.p, q = e.target.dataset.q; if (m) addCart(m, -1); if (p) addCart(p, 1); if (q) { $('#by').value = q; $('#by').oninput(); } };
+  $('#cart').onclick = e => { const m = e.target.dataset.m, p = e.target.dataset.p, q = e.target.dataset.q; if (m) addCart(m, -1); if (p) addCart(p, 1); if (q) { $('#by').value = q; $('#by').oninput(); } if (e.target.dataset.x) sheet(false); };
   $('#by').oninput = () => { const b = +$('#by').value || t; $('#kb').textContent = rp(Math.max(0, b - t)); };
   $('#by').oninput();
   $('#pay').onclick = () => run(async () => {
-    $('#pay').textContent = 'Memproses...'; $('#pay').disabled = true;
-    try {
-      const r = await api('createTrx', { items: ids.map(id => ({ id, qty: S.cart[id] })), bayar: +$('#by').value || t, metode: $('#mt').value });
-      S.cart = {}; toast('✅ Transaksi berhasil. Kembalian ' + rp(r.kembalian), true);
-      await loadProd(); drawProd();
-    } finally { drawCart(); }
-  });
+    const r = await api('createTrx', { items: ids.map(id => ({ id, qty: S.cart[id] })), bayar: +$('#by').value || t, metode: $('#mt').value });
+    ids.forEach(id => { const p = S.prod.find(x => x.id === id); if (p) p.stok -= S.cart[id]; });
+    S.cart = {}; sheet(false); drawProd(); drawCart();
+    api('notify', { id: r.id }).catch(() => { });
+    return 'Lunas! Kembalian ' + rp(r.kembalian);
+  }, { l: 'Memproses pembayaran...' });
   const f = $('#fab'); if (f) { f.classList.toggle('on', n > 0); f.innerHTML = `<span>🛒 ${n} item</span><span>${rp(t)} · Bayar</span>`; }
 }
 
 /* ---------- Produk (admin) ---------- */
-async function vProduk() {
-  $('#v').innerHTML = `<div class="card">${sk(5, 50)}</div>`;
-  await run(loadProd);
-  const low = S.prod.filter(p => p.stok <= 5).length;
-  $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><b>${S.prod.length} produk${low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : ''}</b><button id="add">+ Tambah</button></div>
-  <div class="sc"><table class="tbl"><tr><th></th><th>Nama</th><th class="r">Beli</th><th class="r">Jual</th><th class="r">Stok</th><th></th></tr>
-  ${S.prod.map(p => `<tr style="${p.aktif === 'N' ? 'opacity:.5' : ''}"><td>${p.foto ? `<img class="th" src="${p.foto}" alt="">` : `<div class="th">${esc((p.nama || '?')[0].toUpperCase())}</div>`}</td><td>${esc(p.nama)}<br><span class="mu">${esc(p.kategori)}</span></td><td class="r">${rp(p.harga_beli)}</td><td class="r">${rp(p.harga_jual)}</td><td class="r" style="${p.stok <= 5 ? 'color:var(--am);font-weight:700' : ''}">${p.stok}</td>
-  <td class="r" style="white-space:nowrap"><button class="g s" data-e="${p.id}">Ubah</button> <button class="d s" data-d="${p.id}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Belum ada produk. Klik + Tambah.</td></tr>'}</table></div></div>`;
-  const F = [{ k: 'foto', l: 'Foto produk (opsional)', photo: 1 }, { k: 'nama', l: 'Nama produk' }, { k: 'kategori', l: 'Kategori (mis. Minuman)' }, { k: 'harga_beli', l: 'Harga beli (modal)', t: 'number' }, { k: 'harga_jual', l: 'Harga jual', t: 'number' }, { k: 'stok', l: 'Stok', t: 'number' }, { k: 'aktif', l: 'Status', sel: [['Y', 'Aktif (tampil di kasir)'], ['N', 'Nonaktif']] }];
-  const form = p => modal(p.id ? 'Ubah produk' : 'Tambah produk', F, p, async o => { await api('saveProduct', { p: { ...o, id: p.id } }); toast('Produk disimpan', true); vProduk(); });
-  $('#add').onclick = () => form({ aktif: 'Y' });
+const thumb = p => p.foto ? `<img class="th" src="${p.foto}" alt="">` : `<div class="th">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
+function vProduk() {
+  const F = [{ k: 'foto', l: 'Foto produk (opsional)', photo: 1 }, { k: 'nama', l: 'Nama produk' }, { l: 'Kategori', cat: 1 }, { k: 'harga_beli', l: 'Harga beli (modal)', t: 'number' }, { k: 'harga_jual', l: 'Harga jual', t: 'number' }, { k: 'stok', l: 'Stok', t: 'number' }, { k: 'aktif', l: 'Status', sel: [['Y', 'Aktif (tampil di kasir)'], ['N', 'Nonaktif']] }];
+  const form = p => modal(p.id ? 'Ubah produk' : 'Tambah produk', F, p, async o => {
+    o.kategori = o.kat_sel === '__new' ? (o.kat_new || '').trim() : o.kat_sel;
+    await api('saveProduct', { p: { ...o, id: p.id } });
+    const rec = { ...o, id: p.id, harga_beli: +o.harga_beli || 0, harga_jual: +o.harga_jual || 0, stok: +o.stok || 0 }, i = S.prod.findIndex(x => x.id === p.id);
+    if (i >= 0) S.prod[i] = { ...S.prod[i], ...rec }; else S.prod.push({ ...rec, id: 'tmp' + Date.now() });
+    paint(); loadProd().then(paint).catch(() => { });
+    return 'Produk tersimpan!';
+  });
+  const paint = () => {
+    if (!$('#v') || !$('#v').dataset.p) return;
+    const low = S.prod.filter(p => p.stok <= 5).length;
+    $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><b>${S.prod.length} produk${low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : ''}</b><button id="add">+ Tambah</button></div>`
+      + (S.prod.map(p => `<div class="pl" style="${p.aktif === 'N' ? 'opacity:.5' : ''}">${thumb(p)}<div class="pi"><b>${esc(p.nama)}</b><span class="mu">${esc(p.kategori || 'Tanpa kategori')} · Beli ${rp(p.harga_beli)} · Jual ${rp(p.harga_jual)}</span></div><div class="ps" style="${p.stok <= 5 ? 'color:var(--am)' : ''}">${p.stok}<small>stok</small></div><div class="pa"><button class="g s" data-e="${p.id}">Ubah</button><button class="d s" data-d="${p.id}">Hapus</button></div></div>`).join('') || '<div class="empty">Belum ada produk. Klik + Tambah.</div>') + '</div>';
+    $('#add').onclick = () => form({ aktif: 'Y' });
+  };
+  $('#v').dataset.p = 1;
   $('#v').onclick = e => {
     const ed = e.target.dataset.e, dl = e.target.dataset.d;
     if (ed) form(S.prod.find(p => p.id === ed));
-    if (dl && confirm('Hapus produk ini? Riwayat transaksi tetap tersimpan.')) run(async () => { await api('deleteProduct', { id: dl }); toast('Produk dihapus', true); vProduk(); });
+    if (dl && confirm('Hapus produk ini? Riwayat transaksi tetap tersimpan.')) {
+      const bak = S.prod; S.prod = S.prod.filter(p => p.id !== dl); paint();
+      run(async () => { try { await api('deleteProduct', { id: dl }); } catch (x) { S.prod = bak; paint(); throw x; } return 'Produk dihapus'; }, { l: 'Menghapus...' });
+    }
   };
+  if (S.prod.length) paint(); else $('#v').innerHTML = `<div class="card" data-x>${sk(5, 56)}</div>`;
+  loadProd().then(paint).catch(e => pop('err', e.message, 2600));
 }
 
 /* ---------- Laporan (admin) ---------- */
@@ -266,19 +318,23 @@ function vLaporan() {
 }
 
 /* ---------- User (admin) ---------- */
-async function vUser() {
-  $('#v').innerHTML = `<div class="card">${sk(4, 44)}</div>`;
-  let us = []; await run(async () => us = await api('listUsers'));
-  $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><b>${us.length} user</b><button id="add">+ Tambah</button></div><div class="sc"><table class="tbl"><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th></th></tr>
-  ${us.map(u => `<tr><td>${esc(u.username)}</td><td>${esc(u.nama)}</td><td>${u.role}</td><td>${u.aktif === 'Y' ? 'Aktif' : 'Nonaktif'}</td><td class="r" style="white-space:nowrap"><button class="g s" data-e="${esc(u.username)}">Ubah</button> <button class="d s" data-d="${esc(u.username)}">Hapus</button></td></tr>`).join('')}</table></div></div>`;
+function vUser() {
+  let us = [];
   const F = [{ k: 'username', l: 'Username', ro: 1 }, { k: 'nama', l: 'Nama' }, { k: 'password', l: 'Password (kosongkan jika tidak diganti)', t: 'password' }, { k: 'role', l: 'Role', sel: [['kasir', 'Kasir'], ['admin', 'Admin / SPV']] }, { k: 'aktif', l: 'Status', sel: [['Y', 'Aktif'], ['N', 'Nonaktif']] }];
-  const form = u => modal(u.username ? 'Ubah user' : 'Tambah user', F, u, async o => { await api('saveUser', { u: o }); toast('User disimpan', true); vUser(); });
-  $('#add').onclick = () => form({ role: 'kasir', aktif: 'Y' });
+  const form = u => modal(u.username ? 'Ubah user' : 'Tambah user', F, u, async o => { await api('saveUser', { u: o }); us = await api('listUsers'); paint(); return 'User tersimpan!'; });
+  const paint = () => {
+    if (!$('#v').dataset.u) return;
+    $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><b>${us.length} user</b><button id="add">+ Tambah</button></div>` + us.map(u => `<div class="pl"><div class="th">${esc((u.nama || '?')[0].toUpperCase())}</div><div class="pi"><b>${esc(u.nama)}</b><span class="mu">@${esc(u.username)} · ${u.role === 'admin' ? 'Admin/SPV' : 'Kasir'} · ${u.aktif === 'Y' ? 'Aktif' : 'Nonaktif'}</span></div><div class="pa"><button class="g s" data-e="${esc(u.username)}">Ubah</button><button class="d s" data-d="${esc(u.username)}">Hapus</button></div></div>`).join('') + '</div>';
+    $('#add').onclick = () => form({ role: 'kasir', aktif: 'Y' });
+  };
+  $('#v').dataset.u = 1;
+  $('#v').innerHTML = `<div class="card">${sk(4, 56)}</div>`;
   $('#v').onclick = e => {
     const ed = e.target.dataset.e, dl = e.target.dataset.d;
     if (ed) form(us.find(u => u.username === ed));
-    if (dl && confirm('Hapus user ' + dl + '?')) run(async () => { await api('deleteUser', { username: dl }); toast('User dihapus', true); vUser(); });
+    if (dl && confirm('Hapus user ' + dl + '?')) run(async () => { await api('deleteUser', { username: dl }); us = us.filter(u => u.username !== dl); paint(); return 'User dihapus'; }, { l: 'Menghapus...' });
   };
+  api('listUsers').then(r => { us = r; paint(); }).catch(e => pop('err', e.message, 2600));
 }
 
 start();
