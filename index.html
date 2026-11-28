@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasir & Stok</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--tx:#14231f;--mu:#5d6f69;--pr:#0f766e;--prt:#fff;--bd:#d5dfdc;--er:#b91c1c;--am:#b45309;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1715;--card:#15221f;--tx:#e6efec;--mu:#8fa39d;--pr:#2dd4bf;--prt:#05211d;--bd:#26372f;--er:#f87171;--am:#fbbf24;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select{font:inherit;color:inherit}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+button{padding:10px 14px;border:0;border-radius:8px;background:var(--pr);color:var(--prt);font-weight:600;cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.d{background:var(--er);color:#fff}
+button.s{padding:6px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:var(--pr);color:var(--prt)}
+header b{font-size:17px;font-weight:800}
+header button{background:transparent;border:1px solid currentColor;color:inherit}
+nav{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+nav button{background:var(--card);color:var(--tx);border:1px solid var(--bd);white-space:nowrap}
+nav button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:12px;align-items:start}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.item{text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:10px}
+.item small{display:block;color:var(--mu);font-weight:400}
+.item strong{color:var(--pr)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat span{color:var(--mu);font-size:13px}.stat b{display:block;font-size:22px;font-weight:800}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+.tbl th{color:var(--mu);font-weight:600;font-size:13px}
+.sc{overflow-x:auto}
+.mu{color:var(--mu)}.r{text-align:right}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);width:min(420px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{display:block;margin:8px 0;color:var(--mu);font-size:13px}
+dialog label input,dialog label select{margin-top:4px;color:var(--tx)}
+#login{max-width:340px;margin:12vh auto;padding:12px}
+#login h1{font-size:26px;margin:0 0 4px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:99;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="login" hidden>
+  <h1>Kasir & Stok</h1>
+  <p class="mu">Masuk dengan akun yang diberikan admin.</p>
+  <div class="card">
+    <input id="lu" placeholder="Username" autocomplete="username" style="margin-bottom:8px">
+    <input id="lp" type="password" placeholder="Password" autocomplete="current-password" style="margin-bottom:12px">
+    <button id="lb" style="width:100%">Masuk</button>
+  </div>
+</div>
+
+<div id="main" hidden>
+  <header><b id="toko">Kasir</b><span><span id="who" class="mu" style="color:inherit;opacity:.85"></span> <button class="s" id="out">Keluar</button></span></header>
+  <div class="wrap"><nav id="nav"></nav><div id="v"></div></div>
+</div>
+
+<script>
+/* ====== GANTI dengan URL Web App Apps Script Anda ====== */
+const API_URL = 'GANTI_DENGAN_URL_WEB_APP';
+
+const $ = s => document.querySelector(s);
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toLocaleDateString('sv-SE');
+let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), toko: localStorage.getItem('toko') || 'Kasir', prod: [], cart: {}, tab: 'kasir', busy: false };
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 3500); }
+
+async function api(action, data = {}) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...data }) });
+  const j = await r.json();
+  if (!j.ok) { if (/sesi/i.test(j.error)) logout(); throw new Error(j.error); }
+  return j.data;
+}
+async function run(fn) { if (S.busy) return; S.busy = true; try { await fn(); } catch (e) { toast(e.message); } finally { S.busy = false; } }
+
+/* ---------- Auth ---------- */
+$('#lb').onclick = () => run(async () => {
+  const d = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
+  S.token = d.token; S.user = d.user; S.toko = d.toko || 'Kasir';
+  localStorage.setItem('t', S.token); localStorage.setItem('u', JSON.stringify(S.user)); localStorage.setItem('toko', S.toko);
+  start();
+});
+$('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lb').click(); };
+$('#out').onclick = logout;
+function logout() { localStorage.clear(); S.token = null; S.user = null; S.cart = {}; start(); }
+
+function start() {
+  const on = !!S.token && !!S.user;
+  $('#login').hidden = on; $('#main').hidden = !on;
+  if (!on) return;
+  $('#toko').textContent = S.toko; $('#who').textContent = S.user.nama + ' (' + S.user.role + ')';
+  const tabs = [['kasir', 'Kasir']]; if (S.user.role === 'admin') tabs.push(['produk', 'Produk & Stok'], ['laporan', 'Laporan'], ['user', 'User']);
+  $('#nav').innerHTML = tabs.map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').onclick = e => { if (e.target.dataset.t) go(e.target.dataset.t); };
+  go('kasir');
+}
+function go(t) {
+  S.tab = t;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ({ kasir: vKasir, produk: vProduk, laporan: vLaporan, user: vUser })[t]();
+}
+
+/* ---------- Modal form ---------- */
+function modal(title, fields, val, save) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<h3 style="margin-top:0">${title}</h3>` + fields.map(f => `<label>${f.l}` + (f.sel
+    ? `<select name="${f.k}">${f.sel.map(o => `<option value="${o[0]}" ${val[f.k] == o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`
+    : `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(val[f.k] ?? '')}" ${f.ph ? `placeholder="${f.ph}"` : ''} ${f.ro && val[f.k] ? 'readonly' : ''}>`) + `</label>`).join('')
+    + `<div class="row" style="margin-top:12px"><button class="g" type="button" id="mx">Batal</button><button type="button" id="ms">Simpan</button></div>`;
+  document.body.appendChild(d); d.showModal();
+  d.querySelector('#mx').onclick = () => d.remove();
+  d.addEventListener('close', () => d.remove());
+  d.querySelector('#ms').onclick = () => run(async () => {
+    const o = {}; d.querySelectorAll('input,select').forEach(i => o[i.name] = i.value);
+    await save(o); d.remove();
+  });
+}
+
+/* ---------- Kasir ---------- */
+async function loadProd() { S.prod = await api('products'); }
+async function vKasir() {
+  $('#v').innerHTML = `<div class="cols"><div><input id="q" placeholder="Cari produk..."><div class="grid" id="pg"></div></div><div class="card" id="cart"></div></div>`;
+  $('#q').oninput = drawProd;
+  $('#pg').onclick = e => { const b = e.target.closest('[data-id]'); if (b) addCart(b.dataset.id, 1); };
+  $('#pg').innerHTML = '<p class="mu">Memuat produk...</p>';
+  try { await loadProd(); } catch (e) { toast(e.message); }
+  drawProd(); drawCart();
+}
+function drawProd() {
+  const q = ($('#q')?.value || '').toLowerCase();
+  const l = S.prod.filter(p => p.aktif === 'Y' && p.stok > 0 && (p.nama + ' ' + p.kategori).toLowerCase().includes(q));
+  $('#pg').innerHTML = l.length ? l.map(p => `<button class="item" data-id="${p.id}">${esc(p.nama)}<small>${esc(p.kategori)} · stok ${p.stok}</small><strong>${rp(p.harga_jual)}</strong></button>`).join('')
+    : '<p class="mu">Belum ada produk. Admin bisa menambahkan di tab Produk & Stok.</p>';
+}
+function addCart(id, d) {
+  const p = S.prod.find(x => x.id === id); if (!p) return;
+  const n = (S.cart[id] || 0) + d;
+  if (n > p.stok) return toast('Stok ' + p.nama + ' hanya ' + p.stok);
+  if (n < 1) delete S.cart[id]; else S.cart[id] = n;
+  drawCart();
+}
+function total() { return Object.entries(S.cart).reduce((a, [id, q]) => a + q * (S.prod.find(p => p.id === id)?.harga_jual || 0), 0); }
+function drawCart() {
+  const ids = Object.keys(S.cart), t = total(), keep = $('#by')?.value || '';
+  $('#cart').innerHTML = `<b>Pesanan</b>` + (ids.length ? ids.map(id => { const p = S.prod.find(x => x.id === id); return `<div class="row" style="margin:8px 0"><div>${esc(p.nama)}<br><span class="mu">${rp(p.harga_jual)}</span></div><div class="row"><button class="g s" data-m="${id}">−</button><b>${S.cart[id]}</b><button class="g s" data-p="${id}">+</button></div></div>`; }).join('')
+    : '<p class="mu">Pilih produk di sebelah kiri.</p>')
+    + `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>Total</span><b style="font-size:20px">${rp(t)}</b></div>
+    <label class="mu" style="display:block;margin-top:8px">Metode<select id="mt"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
+    <label class="mu" style="display:block;margin-top:8px">Uang diterima<input id="by" type="number" inputmode="numeric" value="${keep}" placeholder="${t}"></label>
+    <div class="row" style="margin:8px 0"><span class="mu">Kembalian</span><b id="kb">${rp(0)}</b></div>
+    <button id="pay" style="width:100%" ${ids.length ? '' : 'disabled'}>Bayar</button>`;
+  $('#cart').onclick = e => { const m = e.target.dataset.m, p = e.target.dataset.p; if (m) addCart(m, -1); if (p) addCart(p, 1); };
+  $('#by').oninput = () => { const b = +$('#by').value || t; $('#kb').textContent = rp(Math.max(0, b - t)); };
+  $('#by').oninput();
+  $('#pay').onclick = () => run(async () => {
+    const r = await api('createTrx', { items: ids.map(id => ({ id, qty: S.cart[id] })), bayar: +$('#by').value || t, metode: $('#mt').value });
+    S.cart = {}; toast('Transaksi ' + r.id + ' berhasil. Kembalian ' + rp(r.kembalian));
+    await loadProd(); drawProd(); drawCart();
+  });
+}
+
+/* ---------- Produk (admin) ---------- */
+async function vProduk() {
+  $('#v').innerHTML = '<p class="mu">Memuat...</p>';
+  await run(loadProd);
+  const low = S.prod.filter(p => p.stok <= 5).length;
+  $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><b>${S.prod.length} produk${low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : ''}</b><button id="add">+ Tambah produk</button></div>
+  <div class="sc"><table class="tbl"><tr><th>Nama</th><th>Kategori</th><th class="r">Beli</th><th class="r">Jual</th><th class="r">Stok</th><th></th></tr>
+  ${S.prod.map(p => `<tr style="${p.aktif === 'N' ? 'opacity:.5' : ''}"><td>${esc(p.nama)}</td><td class="mu">${esc(p.kategori)}</td><td class="r">${rp(p.harga_beli)}</td><td class="r">${rp(p.harga_jual)}</td><td class="r" style="${p.stok <= 5 ? 'color:var(--am);font-weight:700' : ''}">${p.stok}</td>
+  <td class="r" style="white-space:nowrap"><button class="g s" data-e="${p.id}">Ubah</button> <button class="d s" data-d="${p.id}">Hapus</button></td></tr>`).join('')}</table></div></div>`;
+  const F = [{ k: 'nama', l: 'Nama produk' }, { k: 'kategori', l: 'Kategori' }, { k: 'harga_beli', l: 'Harga beli (modal)', t: 'number' }, { k: 'harga_jual', l: 'Harga jual', t: 'number' }, { k: 'stok', l: 'Stok', t: 'number' }, { k: 'aktif', l: 'Status', sel: [['Y', 'Aktif (tampil di kasir)'], ['N', 'Nonaktif']] }];
+  const form = (p) => modal(p.id ? 'Ubah produk' : 'Tambah produk', F, p, async o => { await api('saveProduct', { p: { ...o, id: p.id } }); toast('Produk disimpan'); vProduk(); });
+  $('#add').onclick = () => form({ aktif: 'Y' });
+  $('#v').onclick = e => {
+    const ed = e.target.dataset.e, dl = e.target.dataset.d;
+    if (ed) form(S.prod.find(p => p.id === ed));
+    if (dl && confirm('Hapus produk ini? Riwayat transaksi tetap tersimpan.')) run(async () => { await api('deleteProduct', { id: dl }); toast('Produk dihapus'); vProduk(); });
+  };
+}
+
+/* ---------- Laporan (admin) ---------- */
+function vLaporan() {
+  $('#v').innerHTML = `<div class="card row" style="flex-wrap:wrap;justify-content:flex-start"><label class="mu">Dari<input type="date" id="f" value="${today()}"></label><label class="mu">Sampai<input type="date" id="t" value="${today()}"></label><button id="go" style="align-self:end">Tampilkan</button></div><div id="rep"></div>`;
+  const load = () => run(async () => {
+    const r = await api('report', { from: $('#f').value, to: $('#t').value });
+    $('#rep').innerHTML = `<div class="stat"><div><span>Omset</span><b>${rp(r.omset)}</b></div><div><span>Profit</span><b style="color:var(--pr)">${rp(r.profit)}</b></div><div><span>Transaksi</span><b>${r.jumlah}</b></div></div>
+    ${r.stokMenipis.length ? `<div class="card"><b style="color:var(--am)">Stok menipis</b><br>${r.stokMenipis.map(s => esc(s.nama) + ' (' + s.stok + ')').join(', ')}</div>` : ''}
+    <div class="card"><b>Produk terlaris</b><div class="sc"><table class="tbl"><tr><th>Produk</th><th class="r">Terjual</th><th class="r">Omset</th></tr>${r.top.map(t => `<tr><td>${esc(t.nama)}</td><td class="r">${t.qty}</td><td class="r">${rp(t.omset)}</td></tr>`).join('') || '<tr><td class="mu" colspan="3">Belum ada data</td></tr>'}</table></div></div>
+    <div class="card"><b>Daftar transaksi</b><div class="sc"><table class="tbl"><tr><th>Waktu</th><th>Kasir</th><th>Metode</th><th class="r">Total</th><th class="r">Profit</th></tr>${r.trx.map(t => `<tr><td>${esc(t.waktu)}</td><td>${esc(t.kasir)}</td><td>${esc(t.metode)}</td><td class="r">${rp(t.total)}</td><td class="r">${rp(t.profit)}</td></tr>`).join('') || '<tr><td class="mu" colspan="5">Belum ada transaksi</td></tr>'}</table></div></div>`;
+  });
+  $('#go').onclick = load; load();
+}
+
+/* ---------- User (admin) ---------- */
+async function vUser() {
+  $('#v').innerHTML = '<p class="mu">Memuat...</p>';
+  let us = []; await run(async () => us = await api('listUsers'));
+  $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><b>${us.length} user</b><button id="add">+ Tambah user</button></div><div class="sc"><table class="tbl"><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th></th></tr>
+  ${us.map(u => `<tr><td>${esc(u.username)}</td><td>${esc(u.nama)}</td><td>${u.role}</td><td>${u.aktif === 'Y' ? 'Aktif' : 'Nonaktif'}</td><td class="r" style="white-space:nowrap"><button class="g s" data-e="${esc(u.username)}">Ubah</button> <button class="d s" data-d="${esc(u.username)}">Hapus</button></td></tr>`).join('')}</table></div></div>`;
+  const F = [{ k: 'username', l: 'Username', ro: 1 }, { k: 'nama', l: 'Nama' }, { k: 'password', l: 'Password (kosongkan jika tidak diganti)', t: 'password' }, { k: 'role', l: 'Role', sel: [['kasir', 'Kasir'], ['admin', 'Admin / SPV']] }, { k: 'aktif', l: 'Status', sel: [['Y', 'Aktif'], ['N', 'Nonaktif']] }];
+  const form = u => modal(u.username ? 'Ubah user' : 'Tambah user', F, u, async o => { await api('saveUser', { u: o }); toast('User disimpan'); vUser(); });
+  $('#add').onclick = () => form({ role: 'kasir', aktif: 'Y' });
+  $('#v').onclick = e => {
+    const ed = e.target.dataset.e, dl = e.target.dataset.d;
+    if (ed) form(us.find(u => u.username === ed));
+    if (dl && confirm('Hapus user ' + dl + '?')) run(async () => { await api('deleteUser', { username: dl }); toast('User dihapus'); vUser(); });
+  };
+}
+
+start();
+</script>
+</body>
+</html>
