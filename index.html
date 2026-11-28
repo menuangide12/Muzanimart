@@ -99,6 +99,16 @@ dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:92vh;border-radius:2
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .wrap{padding-bottom:140px}
 }
+
+.ch{display:flex;gap:3px;margin-top:12px}
+.bc{flex:1;min-width:0;cursor:pointer;text-align:center;border-radius:6px}.bc.sel{background:var(--s2)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--bd)}
+.bars i{flex:1;min-height:2px;border-radius:4px 4px 0 0;transform:scaleY(0);transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) forwards}
+.b1{background:var(--pr)}.b2{background:var(--am)}
+@keyframes grow{to{transform:scaleY(1)}}
+.bc small{display:block;font-size:10px;color:var(--mu);height:14px;white-space:nowrap;margin:0 -12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 10px}
+@media(prefers-reduced-motion:reduce){.bars i{transform:none}}
 </style>
 </head>
 <body>
@@ -300,6 +310,16 @@ function vProduk() {
 }
 
 /* ---------- Laporan (admin) ---------- */
+function cnt(el) {
+  const v = +el.dataset.n, t0 = performance.now(), f = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3), x = Math.round(v * e); el.textContent = el.dataset.rp ? rp(x) : x; if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function chartHTML(r) {
+  const s = r.seri, mx = Math.max(1, ...s.map(x => Math.max(x.omset, x.profit))), st = Math.ceil(s.length / 8);
+  return `<div class="card"><div class="row"><b>📊 Grafik ${r.from === r.to ? 'per jam' : 'per hari'}</b><span class="mu" style="font-size:12px"><i class="dot" style="background:var(--pr)"></i>Omset<i class="dot" style="background:var(--am)"></i>Profit</span></div>
+  <div class="ch">${s.map((x, i) => `<div class="bc" data-i="${i}"><div class="bars"><i class="b1" style="height:${x.omset / mx * 100}%;animation-delay:${i * 35}ms"></i><i class="b2" style="height:${x.profit / mx * 100}%;animation-delay:${i * 35 + 60}ms"></i></div><small>${i % st === 0 ? esc(x.k) : ''}</small></div>`).join('')}</div>
+  <div class="mu" id="cinfo" style="text-align:center;font-size:13px;margin-top:8px">Ketuk batang untuk detail · Tertinggi ${rp(mx)}</div></div>`;
+}
 function vLaporan() {
   const d7 = new Date(Date.now() - 6 * 864e5).toLocaleDateString('sv-SE');
   $('#v').innerHTML = `<div class="card"><div class="chips" style="margin-top:0"><button class="chip on" data-r="${today()}|${today()}">Hari ini</button><button class="chip" data-r="${d7}|${today()}">7 hari</button><button class="chip" data-r="${today().slice(0, 8)}01|${today()}">Bulan ini</button></div>
@@ -307,10 +327,13 @@ function vLaporan() {
   const load = () => run(async () => {
     $('#rep').innerHTML = `<div class="stat">${sk(3, 76)}</div>${sk(1, 180)}`;
     const r = await api('report', { from: $('#f').value, to: $('#t').value });
-    $('#rep').innerHTML = `<div class="stat"><div><span>💰 Omset</span><b>${rp(r.omset)}</b></div><div><span>📈 Profit</span><b style="color:var(--pr)">${rp(r.profit)}</b></div><div><span>🧾 Transaksi</span><b>${r.jumlah}</b></div></div>
+    $('#rep').innerHTML = `<div class="stat"><div><span>💰 Omset</span><b data-n="${r.omset}" data-rp="1">Rp0</b></div><div><span>📈 Profit</span><b style="color:var(--pr)" data-n="${r.profit}" data-rp="1">Rp0</b></div><div><span>🧾 Transaksi</span><b data-n="${r.jumlah}">0</b></div></div>
+    ${r.jumlah ? chartHTML(r) : `<div class="card empty">${r.semua ? `Ada ${r.semua} transaksi di sheet, tetapi tidak ada di rentang ini (contoh waktu di sheet: <b>${esc(r.contoh)}</b>). Coba pilih "Bulan ini".` : 'Belum ada transaksi di periode ini.'}</div>`}
     ${r.stokMenipis.length ? `<div class="card"><b style="color:var(--am)">⚠️ Stok menipis</b><br>${r.stokMenipis.map(s => esc(s.nama) + ' (' + s.stok + ')').join(', ')}</div>` : ''}
     <div class="card"><b>🔥 Produk terlaris</b><div class="sc"><table class="tbl"><tr><th>Produk</th><th class="r">Terjual</th><th class="r">Omset</th></tr>${r.top.map(t => `<tr><td>${esc(t.nama)}</td><td class="r">${t.qty}</td><td class="r">${rp(t.omset)}</td></tr>`).join('') || '<tr><td class="empty" colspan="3">Belum ada data</td></tr>'}</table></div></div>
     <div class="card"><b>Daftar transaksi</b><div class="sc"><table class="tbl"><tr><th>Waktu</th><th>Kasir</th><th>Metode</th><th class="r">Total</th><th class="r">Profit</th></tr>${r.trx.map(t => `<tr><td>${esc(t.waktu)}</td><td>${esc(t.kasir)}</td><td>${esc(t.metode)}</td><td class="r">${rp(t.total)}</td><td class="r">${rp(t.profit)}</td></tr>`).join('') || '<tr><td class="empty" colspan="5">Belum ada transaksi</td></tr>'}</table></div></div>`;
+    $('#rep').querySelectorAll('[data-n]').forEach(cnt);
+    $('#rep').onclick = e => { const c = e.target.closest('.bc'); if (!c) return; const x = r.seri[+c.dataset.i]; document.querySelectorAll('.bc').forEach(b => b.classList.toggle('sel', b === c)); $('#cinfo').textContent = x.k + ' → Omset ' + rp(x.omset) + ' · Profit ' + rp(x.profit) + ' · ' + x.n + ' transaksi'; };
   });
   $('#f').onchange = $('#t').onchange = load;
   $('.chips').onclick = e => { const r = e.target.dataset.r; if (!r) return; [$('#f').value, $('#t').value] = r.split('|'); document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === e.target)); load(); };
