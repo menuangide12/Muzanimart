@@ -6,19 +6,7 @@
 <title>Muzani Mart</title>
 <link rel="preconnect" href="https://script.google.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
-  /* FIX: cegah halaman melebar karena baris kategori */
-.wrap,.cols>div{min-width:0}
-.cols{grid-template-columns:minmax(0,1fr) 350px}
-.chips{scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-nav{overflow-x:auto;scrollbar-width:none}
-@media(max-width:800px){
-.cols{grid-template-columns:minmax(0,1fr)}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.item .t{padding:6px 8px}
-.item .t span{font-size:13px}
-.item .t strong{font-size:14px}
-}
+
 :root{--bg:#f1f5f2;--card:#fff;--tx:#12231b;--mu:#5f7168;--pr:#0f7a55;--prt:#fff;--bd:#dbe5df;--er:#c62828;--am:#d97706;--s1:#e6ece8;--s2:#f4f7f5;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1511;--card:#14211b;--tx:#e8f1ec;--mu:#92a69c;--pr:#34d399;--prt:#04281c;--bd:#24372e;--er:#f87171;--am:#fbbf24;--s1:#1b2c24;--s2:#263d32;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -145,7 +133,22 @@ nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}nav button{min-height
 dialog{max-height:92vh;max-height:92dvh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 }
+
+    /* FIX: cegah halaman melebar karena baris kategori */
+.wrap,.cols>div{min-width:0}
+.cols{grid-template-columns:minmax(0,1fr) 350px}
+.chips{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+nav{overflow-x:auto;scrollbar-width:none}
+@media(max-width:800px){
+.cols{grid-template-columns:minmax(0,1fr)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item .t{padding:6px 8px}
+.item .t span{font-size:13px}
+.item .t strong{font-size:14px}
+}
 </style>
+  
 </head>
 <body>
 <div id="bar"></div><div id="toast"></div><div id="pop"><div class="pc"><div class="pb">MUZANI MART</div><div class="ic"><i class="spin"></i><svg class="chk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="26"/><path d="M14 27l8 8 16-17"/></svg><b class="x">✕</b></div><div class="pm"></div></div></div>
