@@ -6,7 +6,6 @@
 <title>Muzani Mart</title>
 <link rel="preconnect" href="https://script.google.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
-
 :root{--bg:#f1f5f2;--card:#fff;--tx:#12231b;--mu:#5f7168;--pr:#0f7a55;--prt:#fff;--bd:#dbe5df;--er:#c62828;--am:#d97706;--s1:#e6ece8;--s2:#f4f7f5;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1511;--card:#14211b;--tx:#e8f1ec;--mu:#92a69c;--pr:#34d399;--prt:#04281c;--bd:#24372e;--er:#f87171;--am:#fbbf24;--s1:#1b2c24;--s2:#263d32;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -134,7 +133,7 @@ dialog{max-height:92vh;max-height:92dvh;overflow:auto;padding-bottom:calc(16px +
 .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 
-    /* FIX: cegah halaman melebar karena baris kategori */
+/* ===== FIX: cegah halaman melebar karena baris kategori ===== */
 .wrap,.cols>div{min-width:0}
 .cols{grid-template-columns:minmax(0,1fr) 350px}
 .chips{scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -147,8 +146,19 @@ nav{overflow-x:auto;scrollbar-width:none}
 .item .t span{font-size:13px}
 .item .t strong{font-size:14px}
 }
+/* ===== Tampilan tab Produk ===== */
+.pp{flex-wrap:nowrap}
+.pp .pa{width:auto;flex:none;flex-direction:row}
+.pp .pa button{flex:none;min-height:34px;padding:5px 12px}
+.pp .ps{min-width:48px}
+.pi[data-h]{cursor:pointer}
+.pi span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){
+.pp{flex-wrap:wrap}
+.pp .pa{width:100%}
+.pp .pa button{flex:1;min-height:38px}
+}
 </style>
-  
 </head>
 <body>
 <div id="bar"></div><div id="toast"></div><div id="pop"><div class="pc"><div class="pb">MUZANI MART</div><div class="ic"><i class="spin"></i><svg class="chk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="26"/><path d="M14 27l8 8 16-17"/></svg><b class="x">✕</b></div><div class="pm"></div></div></div>
@@ -337,10 +347,15 @@ function vProduk() {
   });
   const paint = () => {
     if (!$('#v') || !$('#v').dataset.p) return;
-    const low = S.prod.filter(p => p.stok <= 5).length;
-    $('#v').innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><b>${S.prod.length} produk${low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : ''}</b><span class="row"><button class="g s" id="hist">📜 Riwayat stok</button><button id="add">+ Tambah</button></span></div><div class="mu" style="font-size:12px">Ketuk nama produk untuk melihat riwayat stoknya.</div>`
-      + (S.prod.map(p => `<div class="pl pp" style="${p.aktif === 'N' ? 'opacity:.5' : ''}">${thumb(p)}<div class="pi" data-h="${p.id}"><b>${esc(p.nama)}</b><span class="mu">${esc(p.kategori || 'Tanpa kategori')} · Beli ${rp(p.harga_beli)} · Jual ${rp(p.harga_jual)}</span></div><div class="ps" style="${p.stok <= 5 ? 'color:var(--am)' : ''}">${p.stok}<small>stok</small></div><div class="pa"><button class="s" data-s="${p.id}">＋ Stok</button><button class="g s" data-e="${p.id}">Ubah</button><button class="d s" data-d="${p.id}">Hapus</button></div></div>`).join('') || '<div class="empty">Belum ada produk. Klik + Tambah.</div>') + '</div>';
-    $('#add').onclick = () => form({ aktif: 'Y' }); $('#hist').onclick = () => vRiwayat();
+    if (!$('#plist')) {
+      $('#v').innerHTML = `<div class="stk"><input id="pq" type="search" placeholder="🔍 Cari produk atau kategori..." autocomplete="off"></div><div class="card"><div class="row" style="margin-bottom:6px;flex-wrap:wrap"><b id="pcount"></b><span class="row"><button class="g s" id="hist">📜 Riwayat stok</button><button class="s" id="add">+ Tambah</button></span></div><div class="mu" style="font-size:12px">Ketuk nama produk untuk melihat riwayat stoknya.</div><div id="plist"></div></div>`;
+      $('#add').onclick = () => form({ aktif: 'Y' }); $('#hist').onclick = () => vRiwayat();
+      $('#pq').oninput = paint;
+    }
+    const q = ($('#pq').value || '').trim().toLowerCase(), low = S.prod.filter(p => p.stok <= 5).length;
+    const l = S.prod.filter(p => (p.nama + ' ' + (p.kategori || '')).toLowerCase().includes(q));
+    $('#pcount').innerHTML = (q ? l.length + ' dari ' : '') + S.prod.length + ' produk' + (low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : '');
+    $('#plist').innerHTML = l.map(p => `<div class="pl pp" style="${p.aktif === 'N' ? 'opacity:.5' : ''}">${thumb(p)}<div class="pi" data-h="${p.id}"><b>${esc(p.nama)}</b><span class="mu">${esc(p.kategori || 'Tanpa kategori')}${p.aktif === 'N' ? ' · Nonaktif' : ''}</span><span class="mu">Beli ${rp(p.harga_beli)} · Jual ${rp(p.harga_jual)}</span></div><div class="ps" style="${p.stok <= 5 ? 'color:var(--am)' : ''}">${p.stok}<small>stok</small></div><div class="pa"><button class="s" data-s="${p.id}">＋ Stok</button><button class="g s" data-e="${p.id}">Ubah</button><button class="d s" data-d="${p.id}">Hapus</button></div></div>`).join('') || `<div class="empty">${q ? 'Produk tidak ditemukan.' : 'Belum ada produk. Klik + Tambah.'}</div>`;
   };
   $('#v').dataset.p = 1;
   $('#v').onclick = e => {
