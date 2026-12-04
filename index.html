@@ -199,6 +199,16 @@ nav button.on{box-shadow:0 4px 12px rgba(15,122,85,.35)}
   /* kartu statistik di atas */
   .stat div{box-shadow:0 1px 3px rgba(0,0,0,.05)}
 }
+
+  /* ===== Stok menipis (laporan) ===== */
+.lw{display:flex;flex-wrap:wrap;gap:8px}
+.lo{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:99px;
+  background:color-mix(in srgb,var(--am) 12%,var(--card));border:1px solid color-mix(in srgb,var(--am) 40%,var(--bd));font-size:13px;font-weight:600}
+.lo b{min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
+  background:var(--am);color:#fff;font-size:13px;font-weight:800}
+.lo.z{background:color-mix(in srgb,var(--er) 12%,var(--card));border-color:color-mix(in srgb,var(--er) 45%,var(--bd))}
+.lo.z b{background:var(--er)}
+.ln{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -438,7 +448,7 @@ function vLaporan() {
     const r = await api('report', { from: $('#f').value, to: $('#t').value });
     $('#rep').innerHTML = `<div class="stat"><div><span>💰 Omset</span><b data-n="${r.omset}" data-rp="1">Rp0</b></div><div><span>🏷️ Total Modal</span><b data-n="${r.modal}" data-rp="1">Rp0</b></div><div><span>📈 Profit</span><b style="color:var(--pr)" data-n="${r.profit}" data-rp="1">Rp0</b></div><div><span>🧾 Transaksi</span><b data-n="${r.jumlah}">0</b></div></div>
     ${r.jumlah ? chartHTML(r) : `<div class="card empty">${r.semua ? `Ada ${r.semua} transaksi di sheet, tetapi tidak ada di rentang ini (contoh waktu di sheet: <b>${esc(r.contoh)}</b>). Coba pilih "Bulan ini".` : 'Belum ada transaksi di periode ini.'}</div>`}
-    ${r.stokMenipis.length ? `<div class="card"><b style="color:var(--am)">⚠️ Stok menipis</b><br>${r.stokMenipis.map(s => esc(s.nama) + ' (' + s.stok + ')').join(', ')}</div>` : ''}
+    ${r.stokMenipis.length ? `<div class="card"><div class="row" style="margin-bottom:10px"><b>⚠️ Stok menipis <span class="mu" style="font-weight:600">· ${r.stokMenipis.length} produk</span></b><span class="mu" style="font-size:12px"><i class="dot" style="background:var(--er)"></i>Habis<i class="dot" style="background:var(--am)"></i>Menipis</span></div><div class="lw">${r.stokMenipis.map(s => `<span class="lo ${s.stok < 1 ? 'z' : ''}"><span class="ln">${esc(s.nama)}</span><b>${s.stok}</b></span>`).join('')}</div></div>` : ''}
     <div class="card"><b>🔥 Produk terlaris</b><div class="sc"><table class="tbl"><tr><th>Produk</th><th class="r">Terjual</th><th class="r">Omset</th></tr>${r.top.map(t => `<tr><td>${esc(t.nama)}</td><td class="r">${t.qty}</td><td class="r">${rp(t.omset)}</td></tr>`).join('') || '<tr><td class="empty" colspan="3">Belum ada data</td></tr>'}</table></div></div>
     <div class="card"><b>🧾 Daftar transaksi</b>${r.trx.map(t => `<div class="pl"><div class="pi"><b>${rp(t.total)} <small class="mu">· profit ${rp(t.profit)}</small></b><span class="mu">${esc(t.waktu)} · ${esc(t.kasir)} · ${esc(t.metode)}</span></div><button class="d s" data-del="${esc(t.id)}">🗑 Hapus</button></div>`).join('') || '<div class="empty">Belum ada transaksi</div>'}</div>`;
     $('#rep').querySelectorAll('[data-n]').forEach(cnt);
