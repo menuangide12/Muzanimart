@@ -172,6 +172,33 @@ nav button.on{box-shadow:0 4px 12px rgba(15,122,85,.35)}
 #cart .chip{flex:1;text-align:center}
 #pay{min-height:52px;font-size:17px;border-radius:14px;box-shadow:0 6px 16px rgba(15,122,85,.35)}
 #pay:disabled{box-shadow:none}
+
+
+  /* ===== Produk (admin): tampilan web ===== */
+@media(min-width:801px){
+  .pp{flex-wrap:nowrap;gap:16px;padding:10px 12px;border-radius:12px;transition:background .15s}
+  .pp:hover{background:var(--s2)}
+  .pp .th{width:56px;height:56px;border-radius:10px}
+  .pp .pi{cursor:pointer}
+  .pp .pi b{font-size:15px}
+  .pp .pi:hover b{color:var(--pr)}
+  .pp .pi span{margin-top:2px}
+
+  /* stok: kolom tetap supaya angka rata */
+  .pp .ps{flex:none;min-width:64px;padding:6px 10px;border-radius:10px;background:var(--s1);font-size:20px}
+  .pp .ps small{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+
+  /* tombol: satu baris, kecil, di kanan */
+  .pp .pa{flex:none;width:auto;flex-direction:row;gap:6px}
+  .pp .pa button{flex:none;min-height:34px;padding:5px 14px;font-size:13px;border-radius:8px}
+
+  /* header daftar */
+  #v .card>.row:first-child b{font-size:17px}
+  #pq{max-width:420px}
+
+  /* kartu statistik di atas */
+  .stat div{box-shadow:0 1px 3px rgba(0,0,0,.05)}
+}
 </style>
 </head>
 <body>
