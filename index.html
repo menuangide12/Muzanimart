@@ -167,7 +167,7 @@ const $ = s => document.querySelector(s);
 const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
-let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), prod: (() => { try { return JSON.parse(localStorage.getItem('pc') || '[]'); } catch { return []; } })(), cart: {}, cat: 'Semua', busy: false }, pend = 0;
+let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), prod: (() => { localStorage.removeItem('pc'); try { const x = JSON.parse(localStorage.getItem('pc2') || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } })(), cart: {}, cat: 'Semua', busy: false }, pend = 0;
 
 function toast(m, ok) { const t = $('#toast'); t.textContent = m; t.className = ok ? 'ok' : ''; t.style.display = 'block'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 3500); }
 function pop(st, m, auto) { const p = $('#pop'); p.className = 'on ' + st; p.querySelector('.pm').textContent = m; clearTimeout(p.h); if (auto) p.h = setTimeout(() => p.className = '', auto); }
@@ -200,7 +200,7 @@ $('#lb').onclick = () => run(async () => {
 }, { l: 'Masuk ke Muzani Mart...' });
 $('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lb').click(); };
 $('#out').onclick = logout;
-function logout() { ['t', 'u', 'pc'].forEach(k => localStorage.removeItem(k)); S.token = null; S.user = null; S.cart = {}; S.prod = []; start(); }
+function logout() { ['t', 'u', 'pc', 'pc2'].forEach(k => localStorage.removeItem(k)); S.token = null; S.user = null; S.cart = {}; S.prod = []; start(); }
 
 function start() {
   const on = !!S.token && !!S.user;
@@ -247,7 +247,11 @@ function modal(title, fields, val, save) {
 }
 
 /* ---------- Kasir ---------- */
-async function loadProd() { S.prod = await api('products'); try { localStorage.setItem('pc', JSON.stringify(S.prod)); } catch { } }
+async function loadProd() {
+  const d = await api('products');
+  if (!Array.isArray(d)) throw new Error('Format data produk dari server tidak sesuai. Pastikan Code.gs terbaru sudah dipasang dan di-deploy (New version).');
+  S.prod = d; try { localStorage.setItem('pc2', JSON.stringify(d)); } catch { }
+}
 const img = p => p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : `<div class="noimg">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
 const sheet = o => { document.body.classList.toggle('lock', o); $('#cart')?.classList.toggle('open', o); $('#sbg')?.classList.toggle('on', o); };
 function vKasir() {
@@ -372,7 +376,7 @@ function vLaporan() {
     <div class="card"><b>🔥 Produk terlaris</b><div class="sc"><table class="tbl"><tr><th>Produk</th><th class="r">Terjual</th><th class="r">Omset</th></tr>${r.top.map(t => `<tr><td>${esc(t.nama)}</td><td class="r">${t.qty}</td><td class="r">${rp(t.omset)}</td></tr>`).join('') || '<tr><td class="empty" colspan="3">Belum ada data</td></tr>'}</table></div></div>
     <div class="card"><b>🧾 Daftar transaksi</b>${r.trx.map(t => `<div class="pl"><div class="pi"><b>${rp(t.total)} <small class="mu">· profit ${rp(t.profit)}</small></b><span class="mu">${esc(t.waktu)} · ${esc(t.kasir)} · ${esc(t.metode)}</span></div><button class="d s" data-del="${esc(t.id)}">🗑 Hapus</button></div>`).join('') || '<div class="empty">Belum ada transaksi</div>'}</div>`;
     $('#rep').querySelectorAll('[data-n]').forEach(cnt);
-    $('#rep').onclick = e => { const dl = e.target.dataset.del; if (dl) { if (confirm('Hapus transaksi ini? Stok produk akan dikembalikan.')) run(async () => { await api('deleteTrx', { id: dl }); S.prod = []; localStorage.removeItem('pc'); await fetchRep(); return 'Transaksi dihapus'; }, { l: 'Menghapus transaksi...' }); return; } const c = e.target.closest('.bc'); if (!c) return; const x = r.seri[+c.dataset.i]; document.querySelectorAll('.bc').forEach(b => b.classList.toggle('sel', b === c)); $('#cinfo').textContent = x.k + ' → Omset ' + rp(x.omset) + ' · Profit ' + rp(x.profit) + ' · ' + x.n + ' transaksi'; };
+    $('#rep').onclick = e => { const dl = e.target.dataset.del; if (dl) { if (confirm('Hapus transaksi ini? Stok produk akan dikembalikan.')) run(async () => { await api('deleteTrx', { id: dl }); S.prod = []; localStorage.removeItem('pc2'); await fetchRep(); return 'Transaksi dihapus'; }, { l: 'Menghapus transaksi...' }); return; } const c = e.target.closest('.bc'); if (!c) return; const x = r.seri[+c.dataset.i]; document.querySelectorAll('.bc').forEach(b => b.classList.toggle('sel', b === c)); $('#cinfo').textContent = x.k + ' → Omset ' + rp(x.omset) + ' · Profit ' + rp(x.profit) + ' · ' + x.n + ' transaksi'; };
   };
   const load = () => run(fetchRep);
   $('#f').onchange = $('#t').onchange = load;
