@@ -132,49 +132,69 @@ nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}nav button{min-height
 dialog{max-height:92vh;max-height:92dvh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 }
+
+/* ===== FIX: cegah halaman melebar karena baris kategori ===== */
+.wrap,.cols>div{min-width:0}
+.cols{grid-template-columns:minmax(0,1fr) 350px}
+.chips{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+nav{overflow-x:auto;scrollbar-width:none}
+@media(max-width:800px){
+.cols{grid-template-columns:minmax(0,1fr)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item .t{padding:6px 8px}
+.item .t span{font-size:13px}
+.item .t strong{font-size:14px}
+}
+/* ===== Tampilan tab Produk ===== */
+.pp{flex-wrap:nowrap}
+.pp .pa{width:auto;flex:none;flex-direction:row}
+.pp .pa button{flex:none;min-height:34px;padding:5px 12px}
+.pp .ps{min-width:48px}
+.pi[data-h]{cursor:pointer}
+.pi span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){
+.pp{flex-wrap:wrap}
+.pp .pa{width:100%}
+.pp .pa button{flex:1;min-height:38px}
+}
+/* ===== Stok menipis & detail transaksi ===== */
+.sm{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sm span{background:var(--s1);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.sl{max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:2px 10px}
+.sl .row{padding:7px 0;border-bottom:1px solid var(--bd);align-items:flex-start}.sl .row:last-child{border:0}
+.trx{border-bottom:1px solid var(--bd)}.trx:last-child{border:0}.trx .pl{border:0;padding-bottom:8px}
+.dt{background:var(--s2);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px}
+.dt .row{padding:3px 0;align-items:flex-start}.dt hr{border:0;border-top:1px dashed var(--bd);margin:6px 0}
+/* ===== Perbaikan tampilan (dari versi Anda) ===== */
 .stat b{font-size:clamp(18px,5vw,22px);word-break:break-word}
-
-  /* ===== Perbaikan tampilan ===== */
-html,body{overflow-x:hidden}
-.cols>div,.cols>*{min-width:0}               /* fix header terpotong / halaman geser */
+html,body{overflow-x:clip}
+.cols>div,.cols>*{min-width:0}
 .wrap{max-width:1280px}
-
-/* header */
 header{box-shadow:0 2px 12px rgba(0,0,0,.15)}
 header b{letter-spacing:.02em}
-
-/* tab */
 nav button{border-radius:99px;padding:8px 18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 nav button.on{box-shadow:0 4px 12px rgba(15,122,85,.35)}
-
-/* pencarian & kategori */
 .stk{backdrop-filter:blur(8px)}
 .stk input{border-radius:99px;padding-left:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .chip{font-size:13px;font-weight:600;transition:.15s}
 .chip:hover{border-color:var(--pr)}
 .chip.on{box-shadow:0 3px 8px rgba(15,122,85,.3)}
-
-/* kartu produk */
 .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .item{border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
 .item:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.12);border-color:var(--pr)}
-.item:active{transform:scale(.97)}
 .item img,.noimg{aspect-ratio:4/3;background:#fff}
 .item .t{padding:10px 12px 12px}
 .item .t span{font-size:13px;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .t strong{display:block;margin-top:4px;font-size:16px;font-weight:800}
 .badge{top:8px;right:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .qb{top:8px;left:8px}
-
-/* panel pesanan: menempel saat scroll, chips tidak scroll */
 @media(min-width:801px){#cart{position:sticky;top:76px;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.08)}}
 #cart .chips{flex-wrap:wrap;overflow:visible}
 #cart .chip{flex:1;text-align:center}
 #pay{min-height:52px;font-size:17px;border-radius:14px;box-shadow:0 6px 16px rgba(15,122,85,.35)}
 #pay:disabled{box-shadow:none}
-
-
-  /* ===== Produk (admin): tampilan web ===== */
 @media(min-width:801px){
   .pp{flex-wrap:nowrap;gap:16px;padding:10px 12px;border-radius:12px;transition:background .15s}
   .pp:hover{background:var(--s2)}
@@ -183,32 +203,35 @@ nav button.on{box-shadow:0 4px 12px rgba(15,122,85,.35)}
   .pp .pi b{font-size:15px}
   .pp .pi:hover b{color:var(--pr)}
   .pp .pi span{margin-top:2px}
-
-  /* stok: kolom tetap supaya angka rata */
   .pp .ps{flex:none;min-width:64px;padding:6px 10px;border-radius:10px;background:var(--s1);font-size:20px}
   .pp .ps small{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
-
-  /* tombol: satu baris, kecil, di kanan */
   .pp .pa{flex:none;width:auto;flex-direction:row;gap:6px}
   .pp .pa button{flex:none;min-height:34px;padding:5px 14px;font-size:13px;border-radius:8px}
-
-  /* header daftar */
   #v .card>.row:first-child b{font-size:17px}
   #pq{max-width:420px}
-
-  /* kartu statistik di atas */
   .stat div{box-shadow:0 1px 3px rgba(0,0,0,.05)}
 }
-
-  /* ===== Stok menipis (laporan) ===== */
 .lw{display:flex;flex-wrap:wrap;gap:8px}
-.lo{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:99px;
-  background:color-mix(in srgb,var(--am) 12%,var(--card));border:1px solid color-mix(in srgb,var(--am) 40%,var(--bd));font-size:13px;font-weight:600}
-.lo b{min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
-  background:var(--am);color:#fff;font-size:13px;font-weight:800}
+.lo{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:99px;background:color-mix(in srgb,var(--am) 12%,var(--card));border:1px solid color-mix(in srgb,var(--am) 40%,var(--bd));font-size:13px;font-weight:600}
+.lo b{min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:var(--am);color:#fff;font-size:13px;font-weight:800}
 .lo.z{background:color-mix(in srgb,var(--er) 12%,var(--card));border-color:color-mix(in srgb,var(--er) 45%,var(--bd))}
 .lo.z b{background:var(--er)}
 .ln{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== Animasi & indikator live ===== */
+.lv{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa7a0;margin-left:6px;vertical-align:middle}
+.lv.on{background:#22c55e;animation:lvp 2s infinite}.lv.off{background:var(--er)}
+@keyframes lvp{from{box-shadow:0 0 0 0 rgba(34,197,94,.6)}to{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+.vin>*{animation:vi .3s both}.vin>*:nth-child(2){animation-delay:.05s}
+@keyframes vi{from{opacity:0}}
+.item{transition:transform .12s,box-shadow .2s}.item:active{transform:scale(.97)}
+.item.ent{animation:ci .35s both;animation-delay:calc(var(--i,0)*20ms)}
+@keyframes ci{from{opacity:0;transform:translateY(12px) scale(.95)}}
+.qb.bump,#fab.bump{animation:bp .3s}
+@keyframes bp{40%{transform:scale(1.22)}}
+#toast{animation:tp .25s}@keyframes tp{from{opacity:0;margin-bottom:-12px}}
+.dt{animation:dtin .22s}@keyframes dtin{from{opacity:0;transform:translateY(-6px)}}
+.pl{transition:background .2s}.pl:hover{background:var(--s2)}
+.stat div{animation:ci .4s both}.stat div:nth-child(2){animation-delay:.06s}.stat div:nth-child(3){animation-delay:.12s}.stat div:nth-child(4){animation-delay:.18s}
 </style>
 </head>
 <body>
@@ -230,7 +253,7 @@ nav button.on{box-shadow:0 4px 12px rgba(15,122,85,.35)}
 </div>
 
 <div id="main" hidden>
-  <header><b>🏪 Muzani Mart</b><span><span class="u" id="who"></span> <button class="s" id="out">Keluar</button></span></header>
+  <header><b>🏪 Muzani Mart <i class="lv" id="live" title="Status sinkron"></i></b><span><span class="u" id="who"></span> <button class="s" id="out">Keluar</button></span></header>
   <div class="wrap"><nav id="nav"></nav><div id="v"></div></div>
 </div>
 
@@ -243,21 +266,55 @@ const $ = s => document.querySelector(s);
 const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toLocaleDateString('sv-SE');
-let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), prod: (() => { localStorage.removeItem('pc'); try { const x = JSON.parse(localStorage.getItem('pc2') || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } })(), cart: {}, cat: 'Semua', busy: false }, pend = 0;
+let S = { token: localStorage.getItem('t'), user: JSON.parse(localStorage.getItem('u') || 'null'), prod: (() => { try { return JSON.parse(localStorage.getItem('pc') || '[]'); } catch { return []; } })(), cart: {}, cat: 'Semua', busy: false, ph: {}, rc: {}, ver: undefined }, pend = 0, ent = true, syncing = false, lastAdd = null, lastN = 0;
 
 function toast(m, ok) { const t = $('#toast'); t.textContent = m; t.className = ok ? 'ok' : ''; t.style.display = 'block'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 3500); }
-function pop(st, m, auto) { const p = $('#pop'); p.className = 'on ' + st; p.querySelector('.pm').textContent = m; clearTimeout(p.h); if (auto) p.h = setTimeout(() => p.className = '', auto); }
+function pop(st, m, auto) { try { if (st === 'ok') navigator.vibrate?.(25); else if (st === 'err') navigator.vibrate?.([40, 30, 40]); } catch { } const p = $('#pop'); p.className = 'on ' + st; p.querySelector('.pm').textContent = m; clearTimeout(p.h); if (auto) p.h = setTimeout(() => p.className = '', auto); }
 function bar(n) { pend += n; $('#bar').classList.toggle('on', pend > 0); }
 const sk = (n, h = 150) => Array(n).fill(`<div class="sk" style="height:${h}px"></div>`).join('');
 
-async function api(action, data = {}) {
-  bar(1);
+/* ---------- Cache lokal: foto di IndexedDB, data di memori ---------- */
+const idb = (() => { let db; const open = () => db || (db = new Promise((res, rej) => { const r = indexedDB.open('mm', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = (m, f) => open().then(d => new Promise((res, rej) => { const t = d.transaction('k', m), q = f(t.objectStore('k')); t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); }));
+  return { get: k => tx('readonly', st => st.get(k)).catch(() => undefined), set: (k, v) => tx('readwrite', st => st.put(v, k)).catch(() => { }) }; })();
+const fo = p => (S.ph[p.id] && S.ph[p.id].foto) || p.foto || '';
+S.prod.forEach(p => { if (p.foto && !S.ph[p.id]) S.ph[p.id] = { fv: '', foto: p.foto }; });
+S.prod = S.prod.map(({ foto, ...p }) => p);
+idb.get('ph').then(v => { if (v) { S.ph = { ...S.ph, ...v }; S.vr && S.vr(); } });
+const setLive = st => { const e = $('#live'); if (e) e.className = 'lv ' + st; };
+async function syncPhotos() {
+  if (syncing) return; syncing = true;
+  try {
+    for (let k = 0; k < 12; k++) {
+      const need = S.prod.filter(p => !String(p.id).startsWith('tmp') && (!S.ph[p.id] || S.ph[p.id].fv !== String(p.fv ?? ''))).map(p => p.id);
+      if (!need.length) break;
+      const r = await api('photos', { ids: need.slice(0, 15) }, true);
+      const got = Object.keys(r.p); if (!got.length) break;
+      got.forEach(id => S.ph[id] = r.p[id]);
+      idb.set('ph', S.ph); S.vr && S.vr();
+    }
+  } catch { } finally { syncing = false; }
+}
+async function sync() {
+  if (!S.token || document.hidden || S.busy) return;
+  try {
+    const v = await api('ping', {}, true); setLive('on');
+    if (S.ver === undefined) { S.ver = v; return; }
+    if (v !== S.ver) { await loadProd(true); S.vs && S.vs(); }
+  } catch { setLive('off'); }
+}
+setInterval(sync, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+const kick = (el, c) => { if (!el) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+
+async function api(action, data = {}, quiet) {
+  if (!quiet) bar(1);
   try {
     const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...data }) });
     const j = await r.json();
     if (!j.ok) { if (/sesi/i.test(j.error)) logout(); throw new Error(j.error); }
     return j.data;
-  } finally { bar(-1); }
+  } finally { if (!quiet) bar(-1); }
 }
 async function run(fn, o = {}) {
   if (S.busy) return; S.busy = true;
@@ -276,7 +333,7 @@ $('#lb').onclick = () => run(async () => {
 }, { l: 'Masuk ke Muzani Mart...' });
 $('#lp').onkeydown = e => { if (e.key === 'Enter') $('#lb').click(); };
 $('#out').onclick = logout;
-function logout() { ['t', 'u', 'pc', 'pc2'].forEach(k => localStorage.removeItem(k)); S.token = null; S.user = null; S.cart = {}; S.prod = []; start(); }
+function logout() { ['t', 'u', 'pc'].forEach(k => localStorage.removeItem(k)); S.token = null; S.user = null; S.cart = {}; S.prod = []; S.ph = {}; S.rc = {}; S.ver = undefined; idb.set('ph', {}); start(); }
 
 function start() {
   const on = !!S.token && !!S.user;
@@ -290,7 +347,7 @@ function start() {
 }
 function go(t) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  window.scrollTo(0, 0); delete $('#v').dataset.p; delete $('#v').dataset.u; $('#v').onclick = null; document.body.classList.remove('lock');
+  S.vr = S.vs = null; ent = true; kick($('#v'), 'vin'); window.scrollTo(0, 0); delete $('#v').dataset.p; delete $('#v').dataset.u; $('#v').onclick = null; document.body.classList.remove('lock');
   ({ kasir: vKasir, produk: vProduk, laporan: vLaporan, user: vUser })[t]();
 }
 
@@ -323,21 +380,29 @@ function modal(title, fields, val, save) {
 }
 
 /* ---------- Kasir ---------- */
-async function loadProd() {
-  const d = await api('products');
-  if (!Array.isArray(d)) throw new Error('Format data produk dari server tidak sesuai. Pastikan Code.gs terbaru sudah dipasang dan di-deploy (New version).');
-  S.prod = d; try { localStorage.setItem('pc2', JSON.stringify(d)); } catch { }
+async function loadProd(q) {
+  const r = await api('products', {}, q);
+  const L = Array.isArray(r) ? r : (r.list || []); S.ver = Array.isArray(r) ? undefined : r.ver;
+  L.forEach(p => { if (p.foto) S.ph[p.id] = { fv: String(p.fv ?? ''), foto: p.foto }; });
+  S.prod = L.map(({ foto, ...p }) => p);
+  try { localStorage.setItem('pc', JSON.stringify(S.prod)); } catch { }
+  const ids = new Set(S.prod.map(p => p.id)); let ch = false;
+  Object.keys(S.ph).forEach(id => { if (!ids.has(id)) { delete S.ph[id]; ch = true; } });
+  if (ch) idb.set('ph', S.ph);
+  syncPhotos();
 }
-const img = p => p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : `<div class="noimg">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
+const img = p => fo(p) ? `<img src="${fo(p)}" alt="" loading="lazy" decoding="async">` : `<div class="noimg">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
 const sheet = o => { document.body.classList.toggle('lock', o); $('#cart')?.classList.toggle('open', o); $('#sbg')?.classList.toggle('on', o); };
 function vKasir() {
   S.cat = 'Semua';
   $('#v').innerHTML = `<div class="cols"><div><div class="stk"><input id="q" placeholder="🔍 Cari produk..."><div class="chips" id="chips"></div></div><div class="grid" id="pg">${S.prod.length ? '' : sk(8)}</div></div><div class="card" id="cart"></div></div><div id="sbg"></div><button id="fab"></button>`;
   $('#q').oninput = drawProd;
-  $('#chips').onclick = e => { if (e.target.dataset.c) { S.cat = e.target.dataset.c; drawProd(); } };
+  $('#chips').onclick = e => { if (e.target.dataset.c) { S.cat = e.target.dataset.c; ent = true; drawProd(); } };
   $('#pg').onclick = e => { const m = e.target.closest('[data-m]'); if (m) return addCart(m.dataset.m, -1); const b = e.target.closest('[data-id]'); if (b) addCart(b.dataset.id, 1); };
   $('#fab').onclick = () => sheet(true); $('#sbg').onclick = () => sheet(false);
   const paint = () => { if ($('#pg')) { drawProd(); drawCart(); } };
+  S.vr = () => { if ($('#pg')) drawProd(); };
+  S.vs = () => { if (!$('#pg')) return; drawProd(); if (!document.activeElement?.closest('#cart')) drawCart(); };
   if (S.prod.length) paint(); else $('#cart').innerHTML = sk(1, 200);
   loadProd().then(paint).catch(e => pop('err', e.message, 2600));
 }
@@ -346,23 +411,26 @@ function drawProd() {
   const cs = ['Semua', ...new Set(act.map(p => p.kategori).filter(Boolean))];
   $('#chips').innerHTML = cs.length > 1 ? cs.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
   const l = act.filter(p => (S.cat === 'Semua' || p.kategori === S.cat) && (p.nama + ' ' + p.kategori).toLowerCase().includes(q));
-  $('#pg').innerHTML = l.length ? l.map(p => { const q = S.cart[p.id] || 0; return `<div class="item ${p.stok < 1 ? 'off' : ''}" data-id="${p.id}">${img(p)}${q ? `<span class="qb">${q}</span>` : ''}${p.stok < 1 ? '<span class="badge">Habis</span>' : p.stok <= 5 ? `<span class="badge">Sisa ${p.stok}</span>` : ''}<div class="t"><span>${esc(p.nama)}</span><strong>${rp(p.harga_jual)}</strong></div>${q ? `<button class="mn" data-m="${p.id}">−</button>` : ''}</div>`; }).join('')
+  $('#pg').innerHTML = l.length ? l.map((p, ix) => { const q = S.cart[p.id] || 0; return `<div class="item ${p.stok < 1 ? 'off' : ''} ${ent ? 'ent' : ''}" style="--i:${Math.min(ix, 24)}" data-id="${p.id}">${img(p)}${q ? `<span class="qb ${lastAdd === p.id ? 'bump' : ''}">${q}</span>` : ''}${p.stok < 1 ? '<span class="badge">Habis</span>' : p.stok <= 5 ? `<span class="badge">Sisa ${p.stok}</span>` : ''}<div class="t"><span>${esc(p.nama)}</span><strong>${rp(p.harga_jual)}</strong></div>${q ? `<button class="mn" data-m="${p.id}">−</button>` : ''}</div>`; }).join('')
     : '<div class="empty" style="grid-column:1/-1">Produk tidak ditemukan.<br>Admin bisa menambahkan di tab Produk.</div>';
+  ent = false; lastAdd = null;
 }
 function addCart(id, d) {
   const p = S.prod.find(x => x.id === id); if (!p) return;
   const n = (S.cart[id] || 0) + d;
   if (n > p.stok) return toast('Stok ' + p.nama + ' hanya ' + p.stok);
   if (n < 1) delete S.cart[id]; else S.cart[id] = n;
+  lastAdd = id;
   drawCart(); if ($('#pg')) drawProd();
 }
 const total = () => Object.entries(S.cart).reduce((a, [id, q]) => a + q * (S.prod.find(p => p.id === id)?.harga_jual || 0), 0);
 function drawCart() {
   if (!$('#cart')) return;
-  const ids = Object.keys(S.cart).filter(i => S.prod.find(p => p.id === i)), t = total(), keep = $('#by')?.value || '', n = ids.reduce((a, i) => a + S.cart[i], 0);
+  const ids = Object.keys(S.cart).filter(i => S.prod.find(p => p.id === i)), t = total(), keep = $('#by')?.value || '', kp = $('#cn')?.value || '', n = ids.reduce((a, i) => a + S.cart[i], 0);
   $('#cart').innerHTML = `<div class="row"><b>🧾 Pesanan</b><button class="g s mo" data-x="1">✕ Tutup</button></div>` + (ids.length ? ids.map(id => { const p = S.prod.find(x => x.id === id); return `<div class="row" style="margin:10px 0"><div>${esc(p.nama)}<br><span class="mu">${rp(p.harga_jual)}</span></div><div class="row"><button class="g s" data-m="${id}">−</button><b>${S.cart[id]}</b><button class="g s" data-p="${id}">+</button></div></div>`; }).join('')
     : '<div class="empty">Ketuk produk untuk menambah ke pesanan.</div>')
     + `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>Total</span><b style="font-size:22px">${rp(t)}</b></div>
+    <label class="mu" style="display:block;margin-top:8px">Nama pelanggan (opsional)<input id="cn" maxlength="60" autocomplete="off" placeholder="Mis. Bu Siti" value="${esc(kp)}"></label>
     <label class="mu" style="display:block;margin-top:8px">Metode<select id="mt"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
     <label class="mu" style="display:block;margin-top:8px">Uang diterima<input id="by" type="number" inputmode="numeric" value="${keep}" placeholder="${t}"></label>
     <div class="chips"><button class="chip" data-q="${t}">Uang pas</button>${[20000, 50000, 100000].map(v => `<button class="chip" data-q="${v}">${v / 1000}rb</button>`).join('')}</div>
@@ -372,17 +440,17 @@ function drawCart() {
   $('#by').oninput = () => { const b = +$('#by').value || t; $('#kb').textContent = rp(Math.max(0, b - t)); };
   $('#by').oninput();
   $('#pay').onclick = () => run(async () => {
-    const r = await api('createTrx', { items: ids.map(id => ({ id, qty: S.cart[id] })), bayar: +$('#by').value || t, metode: $('#mt').value });
+    const r = await api('createTrx', { items: ids.map(id => ({ id, qty: S.cart[id] })), bayar: +$('#by').value || t, metode: $('#mt').value, pelanggan: $('#cn').value.trim() });
     ids.forEach(id => { const p = S.prod.find(x => x.id === id); if (p) p.stok -= S.cart[id]; });
-    S.cart = {}; sheet(false); drawProd(); drawCart();
+    S.cart = {}; $('#by').value = ''; $('#cn').value = ''; sheet(false); drawProd(); drawCart();
     api('notify', { id: r.id }).catch(() => { });
     return 'Lunas! Kembalian ' + rp(r.kembalian);
   }, { l: 'Memproses pembayaran...' });
-  const f = $('#fab'); if (f) { f.classList.toggle('on', n > 0); f.innerHTML = `<span>🛒 ${n} item</span><span>${rp(t)} · Bayar</span>`; }
+  const f = $('#fab'); if (f) { f.classList.toggle('on', n > 0); if (n !== lastN) { kick(f, 'bump'); lastN = n; } f.innerHTML = `<span>🛒 ${n} item</span><span>${rp(t)} · Bayar</span>`; }
 }
 
 /* ---------- Produk (admin) ---------- */
-const thumb = p => p.foto ? `<img class="th" src="${p.foto}" alt="">` : `<div class="th">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
+const thumb = p => fo(p) ? `<img class="th" src="${fo(p)}" alt="">` : `<div class="th">${esc((p.nama || '?')[0].toUpperCase())}</div>`;
 function vRiwayat(id) {
   const p = id && S.prod.find(x => x.id === id);
   delete $('#v').dataset.p;
@@ -391,28 +459,37 @@ function vRiwayat(id) {
   api('stockLog', { id }).then(l => { if (!$('#rl')) return; $('#rl').innerHTML = l.length ? l.map(x => `<div class="pl"><div class="pi"><b>${esc(x.nama)}</b><span class="mu">${esc(x.waktu)} · ${esc(x.oleh)}${x.catatan ? ' · ' + esc(x.catatan) : ''}</span></div><div class="ps" style="color:${x.jumlah >= 0 ? 'var(--pr)' : 'var(--er)'}">${x.jumlah > 0 ? '+' : ''}${x.jumlah}<small>${x.sebelum}→${x.sesudah}</small></div></div>`).join('') : '<div class="empty">Belum ada riwayat stok.</div>'; }).catch(e => pop('err', e.message, 2600));
 }
 function vProduk() {
-  let anim = true, term = '';
+  let anim = true;
   const F = [{ k: 'foto', l: 'Foto produk (opsional)', photo: 1 }, { k: 'nama', l: 'Nama produk' }, { l: 'Kategori', cat: 1 }, { k: 'harga_beli', l: 'Harga beli (modal)', t: 'number' }, { k: 'harga_jual', l: 'Harga jual', t: 'number' }, { k: 'stok', l: 'Stok', t: 'number' }, { k: 'aktif', l: 'Status', sel: [['Y', 'Aktif (tampil di kasir)'], ['N', 'Nonaktif']] }];
-  const form = p => modal(p.id ? 'Ubah produk' : 'Tambah produk', F, p, async o => {
+  const form = p => modal(p.id ? 'Ubah produk' : 'Tambah produk', F, { ...p, foto: fo(p) }, async o => {
+    if (o.foto === fo(p)) delete o.foto;
     o.kategori = o.kat_sel === '__new' ? (o.kat_new || '').trim() : o.kat_sel;
     await api('saveProduct', { p: { ...o, id: p.id } });
-    const rec = { ...o, id: p.id, harga_beli: +o.harga_beli || 0, harga_jual: +o.harga_jual || 0, stok: +o.stok || 0 }, i = S.prod.findIndex(x => x.id === p.id);
+    const rec = { ...o, id: p.id, harga_beli: +o.harga_beli || 0, harga_jual: +o.harga_jual || 0, stok: +o.stok || 0 }, i = S.prod.findIndex(x => x.id === p.id); if (o.foto && p.id) S.ph[p.id] = { fv: null, foto: o.foto }; delete rec.foto;
     if (i >= 0) S.prod[i] = { ...S.prod[i], ...rec }; else S.prod.push({ ...rec, id: 'tmp' + Date.now() });
     paint(); loadProd().then(paint).catch(() => { });
     return 'Produk tersimpan!';
   });
   const paint = () => {
     if (!$('#v') || !$('#v').dataset.p) return;
-    const low = S.prod.filter(p => p.stok <= 5).length;
-    const act = S.prod.filter(p => p.aktif === 'Y'), tm = act.reduce((a, p) => a + (+p.harga_beli || 0) * (+p.stok || 0), 0), to = act.reduce((a, p) => a + (+p.harga_jual || 0) * (+p.stok || 0), 0);
-    const list = S.prod.filter(p => (p.nama + ' ' + (p.kategori || '')).toLowerCase().includes(term.toLowerCase()));
-    $('#v').innerHTML = `<div class="stat"><div><span>🏷️ Total Modal Stok</span><b data-n="${tm}">Rp0</b></div><div><span>💰 Total Omset Stok</span><b data-n="${to}">Rp0</b></div><div><span>📈 Potensi Profit</span><b style="color:var(--pr)" data-n="${to - tm}">Rp0</b></div></div><div class="card"><div class="row" style="margin-bottom:6px"><b>${S.prod.length} produk${low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : ''}</b><span class="row"><button class="g s" id="hist">📜 Riwayat stok</button><button id="add">+ Tambah</button></span></div><div class="mu" style="font-size:12px;margin-bottom:8px">Ketuk nama produk untuk melihat riwayat stoknya.</div><input id="pq" placeholder="🔍 Cari produk atau kategori..." value="${esc(term)}">`
-      + (list.map(p => `<div class="pl pp" style="${p.aktif === 'N' ? 'opacity:.5' : ''}">${thumb(p)}<div class="pi" data-h="${p.id}"><b>${esc(p.nama)}</b><span class="mu">${esc(p.kategori || 'Tanpa kategori')} · Beli ${rp(p.harga_beli)} · Jual ${rp(p.harga_jual)}</span></div><div class="ps" style="${p.stok <= 5 ? 'color:var(--am)' : ''}">${p.stok}<small>stok</small></div><div class="pa"><button class="s" data-s="${p.id}">＋ Stok</button><button class="g s" data-e="${p.id}">Ubah</button><button class="d s" data-d="${p.id}">Hapus</button></div></div>`).join('') || '<div class="empty">Belum ada produk. Klik + Tambah.</div>') + '</div>';
-    $('#add').onclick = () => form({ aktif: 'Y' }); $('#hist').onclick = () => vRiwayat();
-    $('#pq').oninput = e => { term = e.target.value; paint(); const q = $('#pq'); q.focus(); q.setSelectionRange(term.length, term.length); };
-    $('#v').querySelectorAll('[data-n]').forEach(el => { if (anim) cnt(el); else el.textContent = rp(+el.dataset.n); }); anim = false;
+    if (!$('#plist')) {
+      $('#v').innerHTML = `<div class="stat" id="pstat"></div><div class="stk"><input id="pq" type="search" placeholder="🔍 Cari produk atau kategori..." autocomplete="off"></div><div class="card"><div class="row" style="margin-bottom:6px;flex-wrap:wrap"><b id="pcount"></b><span class="row"><button class="g s" id="hist">📜 Riwayat stok</button><button class="s" id="add">+ Tambah</button></span></div><div class="mu" style="font-size:12px">Ketuk nama produk untuk melihat riwayat stoknya.</div><div id="plist"></div></div>`;
+      $('#add').onclick = () => form({ aktif: 'Y' }); $('#hist').onclick = () => vRiwayat();
+      $('#pq').oninput = paint;
+    }
+    const q = ($('#pq').value || '').trim().toLowerCase(), low = S.prod.filter(p => p.stok <= 5).length;
+    const l = S.prod.filter(p => (p.nama + ' ' + (p.kategori || '')).toLowerCase().includes(q));
+    $('#pcount').innerHTML = (q ? l.length + ' dari ' : '') + S.prod.length + ' produk' + (low ? ` · <span style="color:var(--am)">${low} stok menipis</span>` : '');
+    const act = S.prod.filter(p => p.aktif === 'Y'), tm = act.reduce((a, p) => a + (+p.harga_beli || 0) * (+p.stok || 0), 0), tj = act.reduce((a, p) => a + (+p.harga_jual || 0) * (+p.stok || 0), 0), ps = $('#pstat'), pk = tm + '|' + tj;
+    if (ps.dataset.k !== pk) {
+      ps.dataset.k = pk;
+      ps.innerHTML = `<div><span>🏷️ Total Modal Stok</span><b data-n="${tm}" data-rp="1">Rp0</b></div><div><span>💰 Total Omset Stok</span><b data-n="${tj}" data-rp="1">Rp0</b></div><div><span>📈 Potensi Profit</span><b style="color:var(--pr)" data-n="${tj - tm}" data-rp="1">Rp0</b></div>`;
+      ps.querySelectorAll('[data-n]').forEach(el => anim ? cnt(el) : (el.textContent = rp(+el.dataset.n))); anim = false;
+    }
+    $('#plist').innerHTML = l.map(p => `<div class="pl pp" style="${p.aktif === 'N' ? 'opacity:.5' : ''}">${thumb(p)}<div class="pi" data-h="${p.id}"><b>${esc(p.nama)}</b><span class="mu">${esc(p.kategori || 'Tanpa kategori')}${p.aktif === 'N' ? ' · Nonaktif' : ''}</span><span class="mu">Beli ${rp(p.harga_beli)} · Jual ${rp(p.harga_jual)}</span></div><div class="ps" style="${p.stok <= 5 ? 'color:var(--am)' : ''}">${p.stok}<small>stok</small></div><div class="pa"><button class="s" data-s="${p.id}">＋ Stok</button><button class="g s" data-e="${p.id}">Ubah</button><button class="d s" data-d="${p.id}">Hapus</button></div></div>`).join('') || `<div class="empty">${q ? 'Produk tidak ditemukan.' : 'Belum ada produk. Klik + Tambah.'}</div>`;
   };
   $('#v').dataset.p = 1;
+  S.vr = S.vs = () => paint();
   $('#v').onclick = e => {
     const ed = e.target.dataset.e, dl = e.target.dataset.d;
     const st = e.target.dataset.s, hh = e.target.closest('[data-h]');
@@ -439,22 +516,36 @@ function chartHTML(r) {
   <div class="ch">${s.map((x, i) => `<div class="bc" data-i="${i}"><div class="bars"><i class="b1" style="height:${x.omset / mx * 100}%;animation-delay:${i * 35}ms"></i><i class="b2" style="height:${x.profit / mx * 100}%;animation-delay:${i * 35 + 60}ms"></i></div><small>${i % st === 0 ? esc(x.k) : ''}</small></div>`).join('')}</div>
   <div class="mu" id="cinfo" style="text-align:center;font-size:13px;margin-top:8px">Ketuk batang untuk detail · Tertinggi ${rp(mx)}</div></div>`;
 }
+const stokHTML = l => {
+  if (!l || !l.length) return '';
+  l = [...l].sort((a, b) => a.stok - b.stok);
+  return `<div class="card"><div class="row" style="margin-bottom:10px"><b>⚠️ Stok menipis <span class="mu" style="font-weight:600">· ${l.length} produk</span></b><span class="mu" style="font-size:12px"><i class="dot" style="background:var(--er)"></i>Habis<i class="dot" style="background:var(--am)"></i>Menipis</span></div><div class="lw">${l.map(x => `<span class="lo ${x.stok < 1 ? 'z' : ''}"><span class="ln">${esc(x.nama)}</span><b>${x.stok}</b></span>`).join('')}</div></div>`;
+};
+const trxHTML = t => `<div class="trx"><div class="pl"><div class="pi"><b>${rp(t.total)} <small class="mu">· profit ${rp(t.profit)}</small></b><span class="mu">${esc(t.waktu)} · ${esc(t.kasir)} · ${esc(t.metode)}</span>${t.pelanggan ? `<span>👤 ${esc(t.pelanggan)}</span>` : ''}</div><button class="g s" data-eye="${esc(t.id)}" title="Lihat detail" aria-label="Lihat detail">👁️</button><button class="d s" data-del="${esc(t.id)}">🗑 Hapus</button></div>
+<div class="dt" id="dt-${esc(t.id)}" hidden><div class="row"><span class="mu">Pelanggan</span><b>${esc(t.pelanggan || 'Umum')}</b></div><div class="row"><span class="mu">No. transaksi</span><span>${esc(t.id)}</span></div><hr>${(t.items || []).map(i => `<div class="row"><span>${esc(i.nama)}<br><small class="mu">${i.qty} × ${rp(i.harga)}</small></span><b>${rp(i.sub)}</b></div>`).join('') || '<div class="mu">Rincian barang tidak tersedia.</div>'}<hr><div class="row"><span>Total</span><b>${rp(t.total)}</b></div><div class="row"><span class="mu">Bayar (${esc(t.metode)})</span><span>${rp(t.bayar)}</span></div><div class="row"><span class="mu">Kembalian</span><span>${rp(t.kembali)}</span></div><div class="row"><span class="mu">Profit</span><b style="color:var(--pr)">${rp(t.profit)}</b></div></div></div>`;
 function vLaporan() {
   const d7 = new Date(Date.now() - 6 * 864e5).toLocaleDateString('sv-SE');
   $('#v').innerHTML = `<div class="card"><div class="chips" style="margin-top:0"><button class="chip on" data-r="${today()}|${today()}">Hari ini</button><button class="chip" data-r="${d7}|${today()}">7 hari</button><button class="chip" data-r="${today().slice(0, 8)}01|${today()}">Bulan ini</button></div>
   <div class="row"><label class="mu" style="flex:1">Dari<input type="date" id="f" value="${today()}"></label><label class="mu" style="flex:1">Sampai<input type="date" id="t" value="${today()}"></label></div></div><div id="rep"></div>`;
-  const fetchRep = async () => {
-    $('#rep').innerHTML = `<div class="stat">${sk(3, 76)}</div>${sk(1, 180)}`;
-    const r = await api('report', { from: $('#f').value, to: $('#t').value });
+  let drawRep;
+  const fetchRep = async silent => {
+    const key = $('#f').value + '|' + $('#t').value, c = S.rc[key];
+    if (c) drawRep(c); else if (!silent) $('#rep').innerHTML = `<div class="stat">${sk(3, 76)}</div>${sk(1, 180)}`;
+    const r = await api('report', { from: $('#f').value, to: $('#t').value }, !!silent);
+    if (c && JSON.stringify(c) === JSON.stringify(r)) return;
+    S.rc[key] = r; drawRep(r);
+  };
+  drawRep = r => {
     $('#rep').innerHTML = `<div class="stat"><div><span>💰 Omset</span><b data-n="${r.omset}" data-rp="1">Rp0</b></div><div><span>🏷️ Total Modal</span><b data-n="${r.modal}" data-rp="1">Rp0</b></div><div><span>📈 Profit</span><b style="color:var(--pr)" data-n="${r.profit}" data-rp="1">Rp0</b></div><div><span>🧾 Transaksi</span><b data-n="${r.jumlah}">0</b></div></div>
     ${r.jumlah ? chartHTML(r) : `<div class="card empty">${r.semua ? `Ada ${r.semua} transaksi di sheet, tetapi tidak ada di rentang ini (contoh waktu di sheet: <b>${esc(r.contoh)}</b>). Coba pilih "Bulan ini".` : 'Belum ada transaksi di periode ini.'}</div>`}
-    ${r.stokMenipis.length ? `<div class="card"><div class="row" style="margin-bottom:10px"><b>⚠️ Stok menipis <span class="mu" style="font-weight:600">· ${r.stokMenipis.length} produk</span></b><span class="mu" style="font-size:12px"><i class="dot" style="background:var(--er)"></i>Habis<i class="dot" style="background:var(--am)"></i>Menipis</span></div><div class="lw">${r.stokMenipis.map(s => `<span class="lo ${s.stok < 1 ? 'z' : ''}"><span class="ln">${esc(s.nama)}</span><b>${s.stok}</b></span>`).join('')}</div></div>` : ''}
+    ${stokHTML(r.stokMenipis)}
     <div class="card"><b>🔥 Produk terlaris</b><div class="sc"><table class="tbl"><tr><th>Produk</th><th class="r">Terjual</th><th class="r">Omset</th></tr>${r.top.map(t => `<tr><td>${esc(t.nama)}</td><td class="r">${t.qty}</td><td class="r">${rp(t.omset)}</td></tr>`).join('') || '<tr><td class="empty" colspan="3">Belum ada data</td></tr>'}</table></div></div>
-    <div class="card"><b>🧾 Daftar transaksi</b>${r.trx.map(t => `<div class="pl"><div class="pi"><b>${rp(t.total)} <small class="mu">· profit ${rp(t.profit)}</small></b><span class="mu">${esc(t.waktu)} · ${esc(t.kasir)} · ${esc(t.metode)}</span></div><button class="d s" data-del="${esc(t.id)}">🗑 Hapus</button></div>`).join('') || '<div class="empty">Belum ada transaksi</div>'}</div>`;
+    <div class="card"><b>🧾 Daftar transaksi</b>${r.trx.map(trxHTML).join('') || '<div class="empty">Belum ada transaksi</div>'}</div>`;
     $('#rep').querySelectorAll('[data-n]').forEach(cnt);
-    $('#rep').onclick = e => { const dl = e.target.dataset.del; if (dl) { if (confirm('Hapus transaksi ini? Stok produk akan dikembalikan.')) run(async () => { await api('deleteTrx', { id: dl }); S.prod = []; localStorage.removeItem('pc2'); await fetchRep(); return 'Transaksi dihapus'; }, { l: 'Menghapus transaksi...' }); return; } const c = e.target.closest('.bc'); if (!c) return; const x = r.seri[+c.dataset.i]; document.querySelectorAll('.bc').forEach(b => b.classList.toggle('sel', b === c)); $('#cinfo').textContent = x.k + ' → Omset ' + rp(x.omset) + ' · Profit ' + rp(x.profit) + ' · ' + x.n + ' transaksi'; };
+    $('#rep').onclick = e => { const ey = e.target.closest('[data-eye]'); if (ey) { const d = document.getElementById('dt-' + ey.dataset.eye); d.hidden = !d.hidden; ey.textContent = d.hidden ? '👁️' : '🙈'; return; } const dl = e.target.dataset.del; if (dl) { if (confirm('Hapus transaksi ini? Stok produk akan dikembalikan.')) run(async () => { await api('deleteTrx', { id: dl }); S.prod = []; S.rc = {}; localStorage.removeItem('pc'); await fetchRep(); return 'Transaksi dihapus'; }, { l: 'Menghapus transaksi...' }); return; } const c = e.target.closest('.bc'); if (!c) return; const x = r.seri[+c.dataset.i]; document.querySelectorAll('.bc').forEach(b => b.classList.toggle('sel', b === c)); $('#cinfo').textContent = x.k + ' → Omset ' + rp(x.omset) + ' · Profit ' + rp(x.profit) + ' · ' + x.n + ' transaksi'; };
   };
   const load = () => run(fetchRep);
+  S.vs = () => fetchRep(true).catch(() => { });
   $('#f').onchange = $('#t').onchange = load;
   $('.chips').onclick = e => { const r = e.target.dataset.r; if (!r) return; [$('#f').value, $('#t').value] = r.split('|'); document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === e.target)); load(); };
   load();
@@ -480,6 +571,7 @@ function vUser() {
   api('listUsers').then(r => { us = r; paint(); }).catch(e => pop('err', e.message, 2600));
 }
 
+setLive('off'); sync();
 start();
 </script>
 </body>
