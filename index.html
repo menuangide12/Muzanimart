@@ -217,6 +217,12 @@ nav button.on{box-shadow:0 4px 12px rgba(15,122,85,.35)}
 .lo.z{background:color-mix(in srgb,var(--er) 12%,var(--card));border-color:color-mix(in srgb,var(--er) 45%,var(--bd))}
 .lo.z b{background:var(--er)}
 .ln{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== Pilih kategori ringkas ===== */
+.sr{display:flex;gap:8px}.sr input{flex:1;min-width:0}
+.sr #catb{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:99px;padding:8px 16px;min-height:44px}
+.sr #catb.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.cl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:50vh;overflow:auto}
+.cc{opacity:.65;font-size:11px;margin-left:4px;font-weight:700}
 /* ===== Animasi & indikator live ===== */
 .lv{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa7a0;margin-left:6px;vertical-align:middle}
 .lv.on{background:#22c55e;animation:lvp 2s infinite}.lv.off{background:var(--er)}
@@ -395,9 +401,9 @@ const img = p => fo(p) ? `<img src="${fo(p)}" alt="" loading="lazy" decoding="as
 const sheet = o => { document.body.classList.toggle('lock', o); $('#cart')?.classList.toggle('open', o); $('#sbg')?.classList.toggle('on', o); };
 function vKasir() {
   S.cat = 'Semua';
-  $('#v').innerHTML = `<div class="cols"><div><div class="stk"><input id="q" placeholder="🔍 Cari produk..."><div class="chips" id="chips"></div></div><div class="grid" id="pg">${S.prod.length ? '' : sk(8)}</div></div><div class="card" id="cart"></div></div><div id="sbg"></div><button id="fab"></button>`;
+  $('#v').innerHTML = `<div class="cols"><div><div class="stk"><div class="sr"><input id="q" placeholder="🔍 Cari produk..." autocomplete="off"><button class="g" id="catb" type="button" hidden></button></div></div><div class="grid" id="pg">${S.prod.length ? '' : sk(8)}</div></div><div class="card" id="cart"></div></div><div id="sbg"></div><button id="fab"></button>`;
   $('#q').oninput = drawProd;
-  $('#chips').onclick = e => { if (e.target.dataset.c) { S.cat = e.target.dataset.c; ent = true; drawProd(); } };
+  $('#catb').onclick = openCat;
   $('#pg').onclick = e => { const m = e.target.closest('[data-m]'); if (m) return addCart(m.dataset.m, -1); const b = e.target.closest('[data-id]'); if (b) addCart(b.dataset.id, 1); };
   $('#fab').onclick = () => sheet(true); $('#sbg').onclick = () => sheet(false);
   const paint = () => { if ($('#pg')) { drawProd(); drawCart(); } };
@@ -406,10 +412,29 @@ function vKasir() {
   if (S.prod.length) paint(); else $('#cart').innerHTML = sk(1, 200);
   loadProd().then(paint).catch(e => pop('err', e.message, 2600));
 }
+function openCat() {
+  const act = S.prod.filter(p => p.aktif === 'Y'), n = {};
+  act.forEach(p => { if (p.kategori) n[p.kategori] = (n[p.kategori] || 0) + 1; });
+  const names = Object.keys(n).sort((a, b) => a.localeCompare(b, 'id'));
+  const d = document.createElement('dialog');
+  d.innerHTML = `<h3 style="margin-top:0">Pilih kategori</h3><input id="cs" placeholder="🔍 Cari kategori..." autocomplete="off"><div class="cl" id="cl"></div><div class="row" style="margin-top:12px"><button class="g" type="button" id="cx" style="width:100%">Tutup</button></div>`;
+  document.body.appendChild(d); d.showModal();
+  const draw = () => {
+    const q = d.querySelector('#cs').value.trim().toLowerCase();
+    const l = [...('semua'.includes(q) ? [['Semua', act.length]] : []), ...names.filter(x => x.toLowerCase().includes(q)).map(x => [x, n[x]])];
+    d.querySelector('#cl').innerHTML = l.map(([x, c]) => `<button type="button" class="chip ${x === S.cat ? 'on' : ''}" data-c="${esc(x)}">${esc(x)} <span class="cc">${c}</span></button>`).join('') || '<div class="empty" style="width:100%">Kategori tidak ditemukan.</div>';
+  };
+  draw();
+  d.querySelector('#cs').oninput = draw;
+  d.querySelector('#cl').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.cat = b.dataset.c; ent = true; d.remove(); drawProd(); };
+  d.querySelector('#cx').onclick = () => d.remove(); d.addEventListener('close', () => d.remove());
+  if (!matchMedia('(pointer:coarse)').matches) d.querySelector('#cs').focus();
+}
 function drawProd() {
   const q = ($('#q')?.value || '').toLowerCase(), act = S.prod.filter(p => p.aktif === 'Y');
   const cs = ['Semua', ...new Set(act.map(p => p.kategori).filter(Boolean))];
-  $('#chips').innerHTML = cs.length > 1 ? cs.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
+  if (S.cat !== 'Semua' && !cs.includes(S.cat)) S.cat = 'Semua';
+  const cb = $('#catb'); cb.hidden = cs.length < 2; cb.className = S.cat === 'Semua' ? 'g' : 'g on'; cb.textContent = '🏷️ ' + (S.cat === 'Semua' ? 'Kategori' : S.cat) + ' ▾';
   const l = act.filter(p => (S.cat === 'Semua' || p.kategori === S.cat) && (p.nama + ' ' + p.kategori).toLowerCase().includes(q));
   $('#pg').innerHTML = l.length ? l.map((p, ix) => { const q = S.cart[p.id] || 0; return `<div class="item ${p.stok < 1 ? 'off' : ''} ${ent ? 'ent' : ''}" style="--i:${Math.min(ix, 24)}" data-id="${p.id}">${img(p)}${q ? `<span class="qb ${lastAdd === p.id ? 'bump' : ''}">${q}</span>` : ''}${p.stok < 1 ? '<span class="badge">Habis</span>' : p.stok <= 5 ? `<span class="badge">Sisa ${p.stok}</span>` : ''}<div class="t"><span>${esc(p.nama)}</span><strong>${rp(p.harga_jual)}</strong></div>${q ? `<button class="mn" data-m="${p.id}">−</button>` : ''}</div>`; }).join('')
     : '<div class="empty" style="grid-column:1/-1">Produk tidak ditemukan.<br>Admin bisa menambahkan di tab Produk.</div>';
@@ -430,7 +455,7 @@ function drawCart() {
   $('#cart').innerHTML = `<div class="row"><b>🧾 Pesanan</b><button class="g s mo" data-x="1">✕ Tutup</button></div>` + (ids.length ? ids.map(id => { const p = S.prod.find(x => x.id === id); return `<div class="row" style="margin:10px 0"><div>${esc(p.nama)}<br><span class="mu">${rp(p.harga_jual)}</span></div><div class="row"><button class="g s" data-m="${id}">−</button><b>${S.cart[id]}</b><button class="g s" data-p="${id}">+</button></div></div>`; }).join('')
     : '<div class="empty">Ketuk produk untuk menambah ke pesanan.</div>')
     + `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>Total</span><b style="font-size:22px">${rp(t)}</b></div>
-    <label class="mu" style="display:block;margin-top:8px">Nama pelanggan (opsional)<input id="cn" maxlength="60" autocomplete="off" placeholder="Abdullah" value="${esc(kp)}"></label>
+    <label class="mu" style="display:block;margin-top:8px">Nama pelanggan (opsional)<input id="cn" maxlength="60" autocomplete="off" placeholder="Mis. Bu Siti" value="${esc(kp)}"></label>
     <label class="mu" style="display:block;margin-top:8px">Metode<select id="mt"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
     <label class="mu" style="display:block;margin-top:8px">Uang diterima<input id="by" type="number" inputmode="numeric" value="${keep}" placeholder="${t}"></label>
     <div class="chips"><button class="chip" data-q="${t}">Uang pas</button>${[20000, 50000, 100000].map(v => `<button class="chip" data-q="${v}">${v / 1000}rb</button>`).join('')}</div>
