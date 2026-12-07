@@ -455,7 +455,7 @@ function drawCart() {
   $('#cart').innerHTML = `<div class="row"><b>🧾 Pesanan</b><button class="g s mo" data-x="1">✕ Tutup</button></div>` + (ids.length ? ids.map(id => { const p = S.prod.find(x => x.id === id); return `<div class="row" style="margin:10px 0"><div>${esc(p.nama)}<br><span class="mu">${rp(p.harga_jual)}</span></div><div class="row"><button class="g s" data-m="${id}">−</button><b>${S.cart[id]}</b><button class="g s" data-p="${id}">+</button></div></div>`; }).join('')
     : '<div class="empty">Ketuk produk untuk menambah ke pesanan.</div>')
     + `<hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><span>Total</span><b style="font-size:22px">${rp(t)}</b></div>
-    <label class="mu" style="display:block;margin-top:8px">Nama pelanggan (opsional)<input id="cn" maxlength="60" autocomplete="off" placeholder="Mis. Bu Siti" value="${esc(kp)}"></label>
+    <label class="mu" style="display:block;margin-top:8px">Nama pelanggan (opsional)<input id="cn" maxlength="60" autocomplete="off" placeholder="Abdullah" value="${esc(kp)}"></label>
     <label class="mu" style="display:block;margin-top:8px">Metode<select id="mt"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
     <label class="mu" style="display:block;margin-top:8px">Uang diterima<input id="by" type="number" inputmode="numeric" value="${keep}" placeholder="${t}"></label>
     <div class="chips"><button class="chip" data-q="${t}">Uang pas</button>${[20000, 50000, 100000].map(v => `<button class="chip" data-q="${v}">${v / 1000}rb</button>`).join('')}</div>
